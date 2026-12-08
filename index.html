@@ -3002,7 +3002,12 @@
       }
     } catch (err) {
       updateSheetNavBadge("Sync Error");
-      if (manual) showSheetStatus("Sync failed: " + err.message, true);
+      if (manual) {
+        const hint = err.message === "Failed to fetch"
+          ? " (Apps Script me Deploy → Manage deployments → Edit → Version: 'New version' aur 'Who has access: Anyone' check karein)"
+          : "";
+        showSheetStatus("Sync failed: " + err.message + hint, true);
+      }
     }
   }
   async function pullFromGoogleSheet() {
