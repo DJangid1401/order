@@ -961,7 +961,7 @@
   let sheetAutoSyncTimer = null;
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    if (localStorage.getItem("erp_gs_webapp_url") && localStorage.getItem("erp_gs_autosync") !== "false") {
+    if (getSheetWebAppUrl() && localStorage.getItem("erp_gs_autosync") !== "false") {
       clearTimeout(sheetAutoSyncTimer);
       sheetAutoSyncTimer = setTimeout(() => { pushToGoogleSheet(false); }, 1200);
     }
@@ -2943,8 +2943,9 @@
   // =========================================================================
   // 6B. GOOGLE SHEET 2-WAY SYNC
   // =========================================================================
+  const DEFAULT_GS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxWutxX1NM9WmRlwfx4MrvwpSCXOUfOHygus8LqkpCtJsuVsExBQku-I-7S13QPhxrDLQ/exec";
   function getSheetWebAppUrl() {
-    return (localStorage.getItem("erp_gs_webapp_url") || "").trim();
+    return (localStorage.getItem("erp_gs_webapp_url") || DEFAULT_GS_WEBAPP_URL).trim();
   }
   function updateSheetNavBadge(statusText) {
     const lbl = document.getElementById("sheetSyncLabel");
