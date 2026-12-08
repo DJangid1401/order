@@ -1535,7 +1535,8 @@
 
     return `
       <div class="space-y-6">
-        <!-- Place Multi-Item Order Form -->
+        ${state.selectedCompany !== "Siona Plasto" ? `
+        <!-- Place Multi-Item Order Form (Only for Brands / Group HQ, hidden in Siona Plasto) -->
         <div class="rounded-xl border border-border bg-card p-5">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1634,6 +1635,7 @@
             </div>
           </form>
         </div>
+        ` : ''}
 
         <!-- Orders Table + Live 9-Step Production Timeline -->
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
