@@ -16,6 +16,7 @@ const PROCESS_HEADERS = [
   "Order ID",
   "Brand / Company",
   "Customer Name",
+  "Priority",
   "Order Date",
   "Target Date",
   "Item Code",
@@ -69,9 +70,18 @@ function getOrCreateSheet(ss, name) {
   return sheet;
 }
 
+function priorityRank(p) {
+  if (p === "Critical") return 0;
+  if (p === "High") return 1;
+  return 2;
+}
+
 function buildOrderProcessRows(orders, companyFilter, sionaStockMap) {
   const rows = [];
-  (orders || []).forEach((o) => {
+  const sortedOrders = [...(orders || [])].sort(
+    (a, b) => priorityRank(a.priority) - priorityRank(b.priority)
+  );
+  sortedOrders.forEach((o) => {
     if (companyFilter && o.company !== companyFilter) return;
     (o.items || []).forEach((it) => {
       const ordQty = Number(it.orderedQty || 0);
@@ -94,6 +104,7 @@ function buildOrderProcessRows(orders, companyFilter, sionaStockMap) {
         o.id,
         o.company,
         o.customerName || "",
+        o.priority || "Normal",
         o.orderDate || "",
         o.targetDate || "",
         it.code || "",
@@ -289,7 +300,20 @@ function doPost(e) {
       },
     ]);
 
-    // 5. Sync_Snapshot (Full JSON for 2-way Pull)
+    // 5. Session_Logs Tab (All User & Floor Session Logs)
+    const logHeaders = ["Timestamp", "User / Operator", "Company / Brand", "Module", "Action", "Details"];
+    const logRows = (state.sessionLogs || []).map((l) => [
+      l.timestamp || "", l.user || "", l.company || "", l.module || "", l.action || "", l.details || ""
+    ]);
+    writeSectionedSheet(ss, "Session_Logs", "#e2e8f0", [
+      {
+        title: "ERP HUB — SESSION & ACTIVITY AUDIT LOGS",
+        headers: logHeaders,
+        rows: logRows,
+      },
+    ]);
+
+    // 6. Sync_Snapshot (Full JSON for 2-way Pull)
     const snapSheet = getOrCreateSheet(ss, "Sync_Snapshot");
     snapSheet.clearContents();
     snapSheet.getRange(1, 1, 2, 2).setValues([

@@ -231,7 +231,7 @@
             <p class="text-xs font-extrabold uppercase tracking-wider text-primary">Step 1 • Order Status & Floor Audit</p>
             <span id="fmLastUpdatedInfo" class="text-[0.68rem] text-muted-foreground"></span>
           </div>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <div>
               <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Current Stage Status</label>
               <select id="fmStatus" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none focus:border-primary">
@@ -244,6 +244,14 @@
                 <option value="QC Approved">QC Approved</option>
                 <option value="In Transit">In Transit (Out to Company)</option>
                 <option value="Delivered">Delivered</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Order Priority</label>
+              <select id="fmPriority" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none focus:border-primary">
+                <option value="Critical">🔥 Critical (Top Queue)</option>
+                <option value="High">⚡ High</option>
+                <option value="Normal">Normal</option>
               </select>
             </div>
             <div>
@@ -691,6 +699,25 @@
     "Empty": "bg-slate-100 text-slate-600 border-slate-200",
   };
 
+  const PRIORITY_STYLES = {
+    "Critical": "bg-rose-600 text-white border-rose-700",
+    "High": "bg-amber-100 text-amber-800 border-amber-300",
+    "Normal": "bg-slate-100 text-slate-600 border-slate-200",
+  };
+  function priorityRank(p) {
+    if (p === "Critical") return 0;
+    if (p === "High") return 1;
+    return 2;
+  }
+  function priorityBadgeHtml(p) {
+    const val = p || "Normal";
+    const icon = val === "Critical" ? "🔥 " : val === "High" ? "⚡ " : "";
+    return `<span class="inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.62rem] font-extrabold ${PRIORITY_STYLES[val] || PRIORITY_STYLES.Normal}">${icon}${val}</span>`;
+  }
+  function getSortedOrders(list) {
+    return [...(list || state.orders)].sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority));
+  }
+
   // Core Operational Modules in Sidebar + Vilaano E-Commerce Hub
   const OPERATIONAL_MODULES = [
     { id: "Order", label: "Order", desc: "Client & factory production orders", icon: "clipboard-list" },
@@ -749,6 +776,11 @@
       // Siona Godown Ready Stock per SKU
       sionaStock: Object.fromEntries(PRODUCT_CATALOG.map(p => [p.code, p.sionaStock])),
 
+      // Session & Activity Audit Logs (synced to Google Sheet Session_Logs tab)
+      sessionLogs: [
+        { timestamp: nowFormatted(), user: "Deepak Jangid", company: "All", module: "System", action: "Session Initialized", details: "ERP Hub workspace loaded" }
+      ],
+
       // 25 kg Bags (PackUnit architecture)
       bags: [
         { qr: "RM-Q1-0001", quality: "Quality 1", initialKg: 25, remainingKg: 10, status: "Partial", vendor: "Reliance Polymers", date: t, logs: ["Inward 25.00 kg (Bill #401)", "Used 15.00 kg in ORD-1001 (M-01 • Ramesh)"] },
@@ -790,6 +822,7 @@
           id: "ORD-1001",
           company: "Swati Enterprise",
           customerName: "Ratan Jewellers, Zaveri Bazar",
+          priority: "Critical",
           orderDate: t,
           targetDate: "2026-12-08",
           notes: "Urgent festive batch for Mumbai retail",
@@ -843,6 +876,7 @@
           id: "ORD-1002",
           company: "Sudhi Impex",
           customerName: "Al-Noor Exports (Dubai)",
+          priority: "High",
           orderDate: t,
           targetDate: "2026-12-07",
           notes: "Export lot packing required",
@@ -876,6 +910,7 @@
           id: "ORD-1003",
           company: "Vilaano",
           customerName: "Vilaano E-Com & Retail",
+          priority: "Normal",
           orderDate: t,
           targetDate: "2026-12-09",
           notes: "Vilaano Hair Clips — BOPP & Spring Pin assembly",
@@ -999,6 +1034,18 @@
       clearTimeout(sheetAutoSyncTimer);
       sheetAutoSyncTimer = setTimeout(() => { pushToGoogleSheet(false); }, 1200);
     }
+  }
+  function logSessionAction(module, action, details, user = "Deepak Jangid", company = null) {
+    if (!state.sessionLogs) state.sessionLogs = [];
+    state.sessionLogs.unshift({
+      timestamp: nowFormatted(),
+      user: user || "Deepak Jangid",
+      company: company || state.selectedCompany || "All",
+      module,
+      action,
+      details
+    });
+    if (state.sessionLogs.length > 250) state.sessionLogs = state.sessionLogs.slice(0, 250);
   }
   function resetDemoData() {
     if (!confirm("Reset all demo data back to initial factory state?")) return;
@@ -1342,13 +1389,16 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-border">
-                ${state.orders.map(o => {
+                ${getSortedOrders(state.orders).map(o => {
                   const first = o.items[0];
                   const rollup = getOrderRollupStatus(o);
                   const totalPow = o.items.reduce((s, i) => s + Number(i.q1||0) + Number(i.q2||0) + Number(i.q3||0), 0);
                   return `
                     <tr class="hover:bg-muted/50">
-                      <td class="px-4 py-3 font-mono font-bold text-primary whitespace-nowrap">${o.id}</td>
+                      <td class="px-4 py-3 font-mono font-bold text-primary whitespace-nowrap">
+                        ${o.id}
+                        <div class="mt-1">${priorityBadgeHtml(o.priority)}</div>
+                      </td>
                       <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span></td>
                       <td class="px-4 py-3">
                         <p class="font-bold text-foreground">${o.items.length} Item(s): ${first.code} — ${first.name}</p>
@@ -1405,6 +1455,7 @@
     e.preventDefault();
     const comp = document.getElementById("newOrdCompany").value;
     const customerName = document.getElementById("newOrdCustomer").value.trim() || "Self / Godown Stock";
+    const priority = document.getElementById("newOrdPriority").value || "Normal";
     const targetDate = document.getElementById("newOrdTarget").value || todayStr();
     const notes = document.getElementById("newOrdNotes").value;
     const by = document.getElementById("newOrdBy").value || comp;
@@ -1445,11 +1496,13 @@
       id: newId,
       company: comp,
       customerName,
+      priority,
       orderDate: todayStr(),
       targetDate,
       notes,
       items: validItems
     });
+    logSessionAction("Order", "Order Placed", `${newId} (${priority}) for ${customerName} — ${validItems.length} item(s)`, by, comp);
     state.selectedOrderId = newId;
     state.selectedItemIdx = 0;
     draftOrderItems = [{ code: "PRD-00441", name: "Golden Bead 6mm ABS", qty: 50, unit: "Kgs" }];
@@ -1468,14 +1521,14 @@
     const isClientView = ["Swati Enterprise", "Sudhi Impex", "Vilaano"].includes(state.selectedCompany);
     const defaultClient = isClientView ? state.selectedCompany : "Swati Enterprise";
 
-    const filteredOrders = state.orders.filter(o => {
+    const filteredOrders = getSortedOrders(state.orders.filter(o => {
       if (isClientView && o.company !== state.selectedCompany) return false;
       if (state.searchQuery) {
-        const hay = `${o.id} ${o.company} ${o.customerName || ''} ${o.items.map(i => i.code + ' ' + i.name).join(' ')}`.toLowerCase();
+        const hay = `${o.id} ${o.company} ${o.priority || ''} ${o.customerName || ''} ${o.items.map(i => i.code + ' ' + i.name).join(' ')}`.toLowerCase();
         if (!hay.includes(state.searchQuery)) return false;
       }
       return true;
-    });
+    }));
 
     const activeOrder = filteredOrders.find(o => o.id === state.selectedOrderId) || filteredOrders[0] || state.orders[0];
     const activeItem = activeOrder ? (activeOrder.items[state.selectedItemIdx] || activeOrder.items[0]) : null;
@@ -1495,7 +1548,7 @@
           </div>
 
           <form onsubmit="submitNewMultiOrder(event)" class="space-y-4">
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-5">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-6">
               <div>
                 <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Ordering Brand / Company</label>
                 <select id="newOrdCompany" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none">
@@ -1507,6 +1560,14 @@
               <div>
                 <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Customer Name *</label>
                 <input id="newOrdCustomer" required placeholder="e.g. Ratan Jewellers" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Priority</label>
+                <select id="newOrdPriority" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none">
+                  <option value="Normal">Normal</option>
+                  <option value="High">⚡ High</option>
+                  <option value="Critical">🔥 Critical (Urgent)</option>
+                </select>
               </div>
               <div>
                 <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Target Delivery Date</label>
@@ -1586,8 +1647,9 @@
               ${filteredOrders.map(o => `
                 <div class="p-4 ${activeOrder?.id === o.id ? 'bg-accent/40' : ''}">
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                       <span class="font-mono text-xs font-extrabold text-primary">${o.id}</span>
+                      ${priorityBadgeHtml(o.priority)}
                       <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span>
                       <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[0.65rem] font-bold text-slate-700">Customer: ${o.customerName || 'Self / Stock'}</span>
                       <span class="text-[0.68rem] text-muted-foreground">Target: ${o.targetDate}</span>
@@ -2265,14 +2327,17 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-border">
-                ${state.orders.flatMap(o => o.items.map((it, idx) => {
+                ${getSortedOrders(state.orders).flatMap(o => o.items.map((it, idx) => {
                   const pow = Number(it.q1||0) + Number(it.q2||0) + Number(it.q3||0);
                   const gap = getStockGap(it.code, it.orderedQty);
                   return `
-                    <tr class="hover:bg-muted/50">
+                    <tr class="hover:bg-muted/50 ${o.priority === 'Critical' ? 'bg-rose-50/40' : ''}">
                       <td class="px-4 py-3">
-                        <span class="font-mono font-bold text-primary">${o.id}</span>
-                        <div class="mt-0.5 flex flex-wrap gap-1">
+                        <div class="flex items-center gap-1.5">
+                          <span class="font-mono font-bold text-primary">${o.id}</span>
+                          ${priorityBadgeHtml(o.priority)}
+                        </div>
+                        <div class="mt-1 flex flex-wrap gap-1">
                           <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span>
                           <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[0.62rem] font-bold text-slate-700">${o.customerName || 'Self / Stock'}</span>
                         </div>
@@ -2489,12 +2554,13 @@
     item.updatedBy = "Kiran (QC Lead)";
     item.updatedAt = nowFormatted();
     item.auditLog.push({ status: "QC Approved", by: "Kiran (QC Lead)", at: nowFormatted(), note: "Passed colour, burr & fitting QC gate — Unlocked for Dispatch" });
+    logSessionAction("Quality", "QC Approved", `${order.id} (${item.code}) approved by Kiran`, "Kiran (QC Lead)", order.company);
     saveState();
     renderApp();
   }
 
   function renderQualityView() {
-    const allItems = state.orders.flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
+    const allItems = getSortedOrders(state.orders).flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
     return `
       <div class="space-y-5">
         <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-4 flex flex-wrap items-center justify-between gap-2">
@@ -2547,7 +2613,7 @@
   // VIEW 5: JOB WORK MODULE (Outsourcing Issue & Return)
   // -------------------------------------------------------------------------
   function renderJobWorkView() {
-    const jwItems = state.orders.flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
+    const jwItems = getSortedOrders(state.orders).flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
     return `
       <div class="rounded-xl border border-border bg-card overflow-hidden">
         <div class="border-b border-border px-4 py-3">
@@ -2630,6 +2696,7 @@
       at: nowFormatted(),
       note: `Confirmed received ${recQty} ${item.unit} at ${order.company} godown`
     });
+    logSessionAction("Inventory", "Stock-In Confirmed", `${order.id} (${item.code}) received ${recQty} ${item.unit} at ${order.company}`, receiver, order.company);
     saveState();
     closeReceiveModal();
     renderApp();
@@ -2738,6 +2805,7 @@
       total: totalWithGst,
       date: todayStr()
     });
+    logSessionAction("Sales", "Invoice Generated", `${cust} — ${prod.code} x ${qty} (${formatINR(totalWithGst)})`, "Sales Desk", comp);
     saveState();
     renderViewport();
   }
@@ -2846,6 +2914,7 @@
     ).join("");
 
     document.getElementById("fmStatus").value = item.status;
+    document.getElementById("fmPriority").value = order.priority || "Normal";
     document.getElementById("fmUpdatedBy").value = item.operator || item.updatedBy || "";
     document.getElementById("fmRemark").value = "";
     document.getElementById("fmOrderedUnit").textContent = `Ordered: ${item.orderedQty} ${item.unit}`;
@@ -3029,6 +3098,7 @@
     const item = order.items[itemIdx];
 
     let nextStatus = document.getElementById("fmStatus").value;
+    order.priority = document.getElementById("fmPriority").value || "Normal";
     const dispatchQty = Number(document.getElementById("fmDispatchQty").value || 0);
     const qcStatus = document.getElementById("fmQcStatus").value;
 
@@ -3108,6 +3178,7 @@
       at: ts,
       note: nextStatus === "In Transit" ? `Dispatched ${dispatchQty} ${item.unit} towards ${order.company} (Challan: ${item.challan || 'CHL-AUTO'})` : remark
     });
+    logSessionAction("Production", `Floor Update (${nextStatus})`, `${order.id} [${order.priority}] • ${item.code} (${order.customerName || order.company}) — ${remark}`, updatedBy, order.company);
 
     saveState();
     closeFloorModal();
