@@ -1454,7 +1454,7 @@
   function submitNewMultiOrder(e) {
     e.preventDefault();
     const comp = document.getElementById("newOrdCompany").value;
-    const customerName = document.getElementById("newOrdCustomer").value.trim() || "Self / Godown Stock";
+    const customerName = document.getElementById("newOrdCustomer").value.trim() || "Retail Shop / Self Stock";
     const priority = document.getElementById("newOrdPriority").value || "Normal";
     const targetDate = document.getElementById("newOrdTarget").value || todayStr();
     const notes = document.getElementById("newOrdNotes").value;
@@ -1558,8 +1558,8 @@
                 </select>
               </div>
               <div>
-                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Customer Name *</label>
-                <input id="newOrdCustomer" required placeholder="e.g. Ratan Jewellers" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none focus:border-primary" />
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Customer Name (Optional)</label>
+                <input id="newOrdCustomer" placeholder="Optional (blank = Retail Shop / Self)" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none focus:border-primary" />
               </div>
               <div>
                 <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Priority</label>
