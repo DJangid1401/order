@@ -15,6 +15,7 @@ const SPREADSHEET_ID = "1wudFT2dl2Tvoe8tXGcrba4BW9idgZfF0FeJ-z2_bzvI";
 const PROCESS_HEADERS = [
   "Order ID",
   "Brand / Company",
+  "Customer Name",
   "Order Date",
   "Target Date",
   "Item Code",
@@ -47,6 +48,7 @@ const PROCESS_HEADERS = [
   "8. Stock In Hand",
   "8. Stored in Siona",
   "9. Dispatched Qty",
+  "Balance in Production",
   "9. Challan / LR No",
   "9. Vehicle No",
   "9. Driver",
@@ -91,6 +93,7 @@ function buildOrderProcessRows(orders, companyFilter, sionaStockMap) {
       rows.push([
         o.id,
         o.company,
+        o.customerName || "",
         o.orderDate || "",
         o.targetDate || "",
         it.code || "",
@@ -123,6 +126,7 @@ function buildOrderProcessRows(orders, companyFilter, sionaStockMap) {
         Number(it.stockInHand || 0),
         Number(it.storedQty || 0),
         Number(it.dispatchQty || 0),
+        Math.max(0, ordQty - Number(it.dispatchQty || 0)),
         it.challan || "",
         it.vehicle || "",
         it.driver || "",

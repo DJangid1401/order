@@ -238,6 +238,7 @@
                 <option value="Pending">Pending</option>
                 <option value="Ready in Stock">Ready in Stock (Product Ready)</option>
                 <option value="In Production">In Production</option>
+                <option value="Partial Dispatch / In Production">Partial Dispatch / In Production</option>
                 <option value="Job Work">Job Work (Outsourcing)</option>
                 <option value="QC Pending">QC Pending</option>
                 <option value="QC Approved">QC Approved</option>
@@ -426,7 +427,15 @@
 
         <!-- STEP 8 & 9: Stock in Hand & Store vs Dispatch (Auto In-Transit) -->
         <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4">
-          <p class="mb-3 text-xs font-extrabold uppercase tracking-wider text-blue-800">Step 8 & 9 • Ready Stock, Store vs Dispatch (Auto In-Transit Towards Company)</p>
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-blue-800">Step 8 & 9 • Ready Stock, Partial Dispatch (Half Maal) & Production Balance</p>
+              <p id="fmPartialBalanceInfo" class="text-[0.68rem] font-bold text-blue-900 mt-0.5">Ordered: 0 • Dispatched: 0 • Balance in Production: 0</p>
+            </div>
+            <button type="button" onclick="triggerPartialDispatchFromStock()" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-[0.7rem] font-bold text-white hover:bg-indigo-700">
+              ⚡ Send Available Stock & Put Balance in Production
+            </button>
+          </div>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Total Stock in Hand (kg/pcs)</label>
@@ -437,8 +446,8 @@
               <input id="fmStoredQty" type="number" step="0.01" min="0" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none" />
             </div>
             <div>
-              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Dispatch / Out Qty (Moves to In-Transit)</label>
-              <input id="fmDispatchQty" type="number" step="0.01" min="0" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none" />
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Dispatch / Out Qty (Half or Full)</label>
+              <input id="fmDispatchQty" type="number" step="0.01" min="0" oninput="recalcModalStockGap()" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none" />
             </div>
           </div>
           <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -671,6 +680,7 @@
     "Job Work": "bg-orange-50 text-orange-700 border-orange-200",
     "QC Pending": "bg-rose-50 text-rose-700 border-rose-200",
     "QC Approved": "bg-emerald-50 text-emerald-700 border-emerald-200",
+    "Partial Dispatch / In Production": "bg-indigo-50 text-indigo-700 border-indigo-200",
     "In Transit": "bg-indigo-50 text-indigo-700 border-indigo-200",
     "Delivered": "bg-emerald-50 text-emerald-700 border-emerald-200",
     "Completed": "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -779,6 +789,7 @@
         {
           id: "ORD-1001",
           company: "Swati Enterprise",
+          customerName: "Ratan Jewellers, Zaveri Bazar",
           orderDate: t,
           targetDate: "2026-12-08",
           notes: "Urgent festive batch for Mumbai retail",
@@ -831,6 +842,7 @@
         {
           id: "ORD-1002",
           company: "Sudhi Impex",
+          customerName: "Al-Noor Exports (Dubai)",
           orderDate: t,
           targetDate: "2026-12-07",
           notes: "Export lot packing required",
@@ -863,6 +875,7 @@
         {
           id: "ORD-1003",
           company: "Vilaano",
+          customerName: "Vilaano E-Com & Retail",
           orderDate: t,
           targetDate: "2026-12-09",
           notes: "Vilaano Hair Clips — BOPP & Spring Pin assembly",
@@ -1013,6 +1026,7 @@
     const statuses = order.items.map(i => i.status);
     if (statuses.every(s => s === "Delivered")) return "Delivered";
     if (statuses.every(s => s === "Ready in Stock" || s === "Delivered")) return "Ready in Stock";
+    if (statuses.some(s => s === "Partial Dispatch / In Production")) return "Partial Dispatch / In Production";
     if (statuses.some(s => s === "In Transit")) return "In Transit";
     if (statuses.some(s => s === "In Production" || s === "Job Work" || s === "QC Pending" || s === "QC Approved" || s === "Ready in Stock")) return "In Production";
     return "Pending";
@@ -1338,7 +1352,7 @@
                       <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span></td>
                       <td class="px-4 py-3">
                         <p class="font-bold text-foreground">${o.items.length} Item(s): ${first.code} — ${first.name}</p>
-                        <p class="text-[0.68rem] text-muted-foreground">Target: ${o.targetDate}</p>
+                        <p class="text-[0.68rem] text-muted-foreground">Customer: <strong>${o.customerName || 'Self / Stock'}</strong> • Target: ${o.targetDate}</p>
                       </td>
                       <td class="px-4 py-3">
                         <p class="font-semibold">${first.machine || '—'} • ${totalPow.toFixed(1)} kg</p>
@@ -1390,6 +1404,7 @@
   function submitNewMultiOrder(e) {
     e.preventDefault();
     const comp = document.getElementById("newOrdCompany").value;
+    const customerName = document.getElementById("newOrdCustomer").value.trim() || "Self / Godown Stock";
     const targetDate = document.getElementById("newOrdTarget").value || todayStr();
     const notes = document.getElementById("newOrdNotes").value;
     const by = document.getElementById("newOrdBy").value || comp;
@@ -1429,6 +1444,7 @@
     state.orders.unshift({
       id: newId,
       company: comp,
+      customerName,
       orderDate: todayStr(),
       targetDate,
       notes,
@@ -1455,7 +1471,7 @@
     const filteredOrders = state.orders.filter(o => {
       if (isClientView && o.company !== state.selectedCompany) return false;
       if (state.searchQuery) {
-        const hay = `${o.id} ${o.company} ${o.items.map(i => i.code + ' ' + i.name).join(' ')}`.toLowerCase();
+        const hay = `${o.id} ${o.company} ${o.customerName || ''} ${o.items.map(i => i.code + ' ' + i.name).join(' ')}`.toLowerCase();
         if (!hay.includes(state.searchQuery)) return false;
       }
       return true;
@@ -1479,7 +1495,7 @@
           </div>
 
           <form onsubmit="submitNewMultiOrder(event)" class="space-y-4">
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-5">
               <div>
                 <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Ordering Brand / Company</label>
                 <select id="newOrdCompany" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none">
@@ -1487,6 +1503,10 @@
                   <option value="Sudhi Impex" ${defaultClient === 'Sudhi Impex' ? 'selected' : ''}>Sudhi Impex</option>
                   <option value="Vilaano" ${defaultClient === 'Vilaano' ? 'selected' : ''}>Vilaano (Hair Clips)</option>
                 </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Customer Name *</label>
+                <input id="newOrdCustomer" required placeholder="e.g. Ratan Jewellers" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none focus:border-primary" />
               </div>
               <div>
                 <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Target Delivery Date</label>
@@ -1569,6 +1589,7 @@
                     <div class="flex items-center gap-2">
                       <span class="font-mono text-xs font-extrabold text-primary">${o.id}</span>
                       <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span>
+                      <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[0.65rem] font-bold text-slate-700">Customer: ${o.customerName || 'Self / Stock'}</span>
                       <span class="text-[0.68rem] text-muted-foreground">Target: ${o.targetDate}</span>
                     </div>
                     <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(getOrderRollupStatus(o))}">${getOrderRollupStatus(o)}</span>
@@ -1582,9 +1603,11 @@
                           <p class="text-xs font-bold text-foreground"><span class="font-mono text-indigo-700">${it.code}</span> • ${it.name}</p>
                           <p class="text-[0.65rem] text-muted-foreground">
                             Ordered: <strong>${it.orderedQty} ${it.unit}</strong> • Siona Stock: <strong>${gap.avail}</strong> •
-                            ${gap.shortfall > 0
-                              ? `<span class="font-bold text-rose-600">Extra Needed: ${gap.shortfall} ${it.unit}</span>`
-                              : `<span class="font-bold text-emerald-700">In Stock ✓</span>`}
+                            ${Number(it.dispatchQty || 0) > 0 && Number(it.dispatchQty || 0) < Number(it.orderedQty || 0)
+                              ? `<span class="font-bold text-indigo-700">Dispatched: ${it.dispatchQty} | In Prod: ${Math.max(0, it.orderedQty - it.dispatchQty)} ${it.unit}</span>`
+                              : (gap.shortfall > 0
+                                ? `<span class="font-bold text-rose-600">Extra Needed: ${gap.shortfall} ${it.unit}</span>`
+                                : `<span class="font-bold text-emerald-700">In Stock ✓</span>`)}
                           </p>
                           <p class="text-[0.63rem] text-muted-foreground">Updated by <strong>${it.updatedBy}</strong> (${it.updatedAt})</p>
                         </div>
@@ -1620,7 +1643,7 @@
           <div>
             <span class="font-mono text-xs font-extrabold text-primary">${order.id} • ${item.code}</span>
             <h3 class="text-sm font-extrabold text-foreground">${item.name}</h3>
-            <p class="text-[0.68rem] text-muted-foreground">${order.company} • Ordered: ${item.orderedQty} ${item.unit}</p>
+            <p class="text-[0.68rem] text-muted-foreground">${order.company} • Customer: <strong>${order.customerName || 'Self / Stock'}</strong> • Ordered: ${item.orderedQty} ${item.unit}</p>
           </div>
           <button type="button" onclick="openFloorModal('${order.id}', ${state.selectedItemIdx})" class="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:bg-indigo-700">
             Update Steps
@@ -2249,7 +2272,10 @@
                     <tr class="hover:bg-muted/50">
                       <td class="px-4 py-3">
                         <span class="font-mono font-bold text-primary">${o.id}</span>
-                        <div class="mt-0.5"><span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span></div>
+                        <div class="mt-0.5 flex flex-wrap gap-1">
+                          <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span>
+                          <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[0.62rem] font-bold text-slate-700">${o.customerName || 'Self / Stock'}</span>
+                        </div>
                       </td>
                       <td class="px-4 py-3">
                         <p class="font-bold text-foreground">${it.code} — ${it.name}</p>
@@ -2610,7 +2636,7 @@
   }
 
   function renderInventoryView() {
-    const transitList = state.orders.flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx }))).filter(x => x.item.status === "In Transit");
+    const transitList = state.orders.flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx }))).filter(x => x.item.status === "In Transit" || x.item.status === "Partial Dispatch / In Production");
     const deliveredList = state.orders.flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx }))).filter(x => x.item.status === "Delivered");
 
     return `
@@ -2631,7 +2657,8 @@
                     <div class="flex items-center gap-2">
                       <span class="font-mono text-xs font-extrabold text-primary">${order.id}</span>
                       <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(order.company)}">Towards: ${order.company}</span>
-                      <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass('In Transit')}">In Transit</span>
+                      <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[0.65rem] font-bold text-slate-700">Customer: ${order.customerName || 'Self / Stock'}</span>
+                      <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(item.status)}">${item.status}</span>
                     </div>
                     <p class="mt-1 text-xs font-bold text-foreground">${item.code} — ${item.name} • Qty: ${item.dispatchQty} ${item.unit}</p>
                     <p class="text-[0.68rem] text-muted-foreground">Challan: <strong>${item.challan || 'CHL-2026'}</strong> • Vehicle: <strong>${item.vehicle || 'MH-04'}</strong> • Driver: ${item.driver || 'Assigned'}</p>
@@ -2798,7 +2825,7 @@
     const cb = document.getElementById("fmCompanyBadge");
     cb.textContent = order.company;
     cb.className = `rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(order.company)}`;
-    document.getElementById("fmTitle").textContent = `${item.code} — ${item.name} (${item.orderedQty} ${item.unit})`;
+    document.getElementById("fmTitle").textContent = `${item.code} — ${item.name} (${item.orderedQty} ${item.unit}) • Customer: ${order.customerName || 'Self / Stock'}`;
     document.getElementById("fmLastUpdatedInfo").textContent = `Last: ${item.updatedBy} (${item.updatedAt})`;
 
     // Item switcher tabs if multi-item order
@@ -2872,6 +2899,36 @@
       el.textContent = `0 Shortfall • Full Stock Ready ✓`;
       el.className = "mt-1 inline-block rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800";
     }
+    const disp = Number(document.getElementById("fmDispatchQty").value || 0);
+    const balProd = Math.max(0, Number(item.orderedQty || 0) - disp);
+    const pEl = document.getElementById("fmPartialBalanceInfo");
+    if (pEl) {
+      pEl.textContent = `Ordered: ${item.orderedQty} ${item.unit} • Dispatched: ${disp} ${item.unit} • Balance in Production: ${balProd} ${item.unit}`;
+    }
+  }
+
+  function triggerPartialDispatchFromStock() {
+    const orderId = document.getElementById("fmOrderId").value;
+    const itemIdx = Number(document.getElementById("fmItemIdx").value);
+    const order = state.orders.find(o => o.id === orderId);
+    const item = order?.items[itemIdx];
+    if (!item) return;
+    const avail = Number(document.getElementById("fmSionaStockAvail").value || 0);
+    const sendQty = Math.min(Number(item.orderedQty || 0), avail);
+    if (sendQty <= 0) {
+      alert("Siona Stock me 0 qty available hai — pehle stock enter karein.");
+      return;
+    }
+    const bal = Math.max(0, Number(item.orderedQty || 0) - sendQty);
+    document.getElementById("fmDispatchQty").value = sendQty;
+    document.getElementById("fmQcStatus").value = "QC Approved";
+    document.getElementById("fmStatus").value = bal > 0 ? "Partial Dispatch / In Production" : "In Transit";
+    if (!document.getElementById("fmRemark").value) {
+      document.getElementById("fmRemark").value = bal > 0
+        ? `Half Maal Sent: ${sendQty} ${item.unit} dispatched to ${order.customerName || order.company}; ${bal} ${item.unit} put in Production`
+        : `Full ${sendQty} ${item.unit} dispatched from Siona Stock`;
+    }
+    recalcModalStockGap();
   }
 
   function onToggleProductReady(isReady) {
@@ -2976,26 +3033,38 @@
     const qcStatus = document.getElementById("fmQcStatus").value;
 
     // Enforce QC Gate before Dispatch / In-Transit
-    if ((dispatchQty > 0 || nextStatus === "In Transit") && qcStatus !== "QC Approved") {
-      alert("QC Gate Lock: Please complete and approve Quality Check (Step 7 = QC Approved) before dispatching goods In-Transit!");
+    if ((dispatchQty > 0 || nextStatus === "In Transit" || nextStatus === "Partial Dispatch / In Production") && qcStatus !== "QC Approved") {
+      alert("QC Gate Lock: Please complete and approve Quality Check (Step 7 = QC Approved) before dispatching goods!");
       return;
     }
 
-    // Auto move to In-Transit when dispatch quantity is entered
-    if (dispatchQty > 0 && nextStatus !== "Delivered") {
+    const orderedQty = Number(item.orderedQty || 0);
+    const prevDispatchQty = Number(item.dispatchQty || 0);
+    const deltaDispatched = Math.max(0, dispatchQty - prevDispatchQty);
+
+    // Auto status for Partial Dispatch vs Full In-Transit
+    if (dispatchQty > 0 && dispatchQty < orderedQty && nextStatus !== "Delivered") {
+      nextStatus = "Partial Dispatch / In Production";
+    } else if (dispatchQty >= orderedQty && nextStatus !== "Delivered") {
       nextStatus = "In Transit";
     }
 
     const updatedBy = document.getElementById("fmUpdatedBy").value;
     const ts = nowFormatted();
-    const sionaAvail = Number(document.getElementById("fmSionaStockAvail").value || 0);
+    const sionaAvailInput = Number(document.getElementById("fmSionaStockAvail").value || 0);
+    const remainingSionaStock = Math.max(0, sionaAvailInput - deltaDispatched);
     const productReady = document.getElementById("fmProductReadyCheck").checked;
     if (!state.sionaStock) state.sionaStock = {};
-    state.sionaStock[item.code] = sionaAvail;
-    item.sionaStockAtOrder = sionaAvail;
-    item.shortfallQty = Math.max(0, Number(item.orderedQty || 0) - sionaAvail);
+    state.sionaStock[item.code] = remainingSionaStock;
+    item.sionaStockAtOrder = remainingSionaStock;
+    item.shortfallQty = Math.max(0, orderedQty - dispatchQty - remainingSionaStock);
+    item.pendingToProduce = Math.max(0, orderedQty - dispatchQty);
     item.productReady = productReady;
-    const remark = document.getElementById("fmRemark").value || (productReady ? `Ready in Siona Stock: ${sionaAvail} ${item.unit} available` : `Status updated to ${nextStatus}`);
+    const remark = document.getElementById("fmRemark").value || (
+      nextStatus === "Partial Dispatch / In Production"
+        ? `Partial Dispatch: ${dispatchQty} ${item.unit} sent (${order.customerName || order.company}); ${item.pendingToProduce} ${item.unit} in Production`
+        : (productReady ? `Ready in Siona Stock: ${remainingSionaStock} ${item.unit} available` : `Status updated to ${nextStatus}`)
+    );
 
     item.status = nextStatus;
     item.updatedBy = updatedBy;
