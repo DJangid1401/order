@@ -374,6 +374,24 @@
               </div>
             </div>
             <p id="fmShotCalcInfo" class="mt-2 text-[0.68rem] font-semibold text-teal-800">Gross Shot Wt: 0.00 kg • Est. Output: 0 pcs</p>
+            <div class="mt-3 grid grid-cols-1 gap-2.5 rounded-lg border border-teal-200 bg-teal-50/50 p-3 sm:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-[0.68rem] font-bold text-teal-900">QC-1 (After Shots Approval)</label>
+                <select id="fmShotsQcStatus" class="w-full rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-bold outline-none">
+                  <option value="Pending">Pending Post-Shots QC</option>
+                  <option value="QC-1 Approved">QC-1 Approved (Pass)</option>
+                  <option value="Hold">On Hold / Rework</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.68rem] font-bold text-teal-900">QC-1 Inspector</label>
+                <input id="fmShotsQcInspector" placeholder="e.g. Kiran / Floor QC" class="w-full rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.68rem] font-bold text-teal-900">Shots QC Remark</label>
+                <input id="fmShotsQcRemark" placeholder="Finishing / flash / colour OK" class="w-full rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs outline-none" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -406,8 +424,8 @@
         <!-- STEP 7: Quality Check (QC Gate) -->
         <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-4">
           <div class="mb-3 flex items-center justify-between">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Step 7 • Mandatory Quality Check (QC Gate)</p>
-            <span class="rounded-full border border-rose-200 bg-white px-2 py-0.5 text-[0.65rem] font-bold text-rose-700">Locks Dispatch Until Approved</span>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Step 7 • QC-2: Final Quality Check (Before Dispatch)</p>
+            <span class="rounded-full border border-rose-200 bg-white px-2 py-0.5 text-[0.65rem] font-bold text-rose-700">Requires QC-1 + QC-2 Before Dispatch</span>
           </div>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <div>
@@ -687,6 +705,7 @@
     "In Production": "bg-blue-50 text-blue-700 border-blue-200",
     "Job Work": "bg-orange-50 text-orange-700 border-orange-200",
     "QC Pending": "bg-rose-50 text-rose-700 border-rose-200",
+    "QC-1 Approved": "bg-emerald-50 text-emerald-700 border-emerald-200",
     "QC Approved": "bg-emerald-50 text-emerald-700 border-emerald-200",
     "Partial Dispatch / In Production": "bg-indigo-50 text-indigo-700 border-indigo-200",
     "In Transit": "bg-indigo-50 text-indigo-700 border-indigo-200",
@@ -1775,6 +1794,7 @@
             <span class="absolute -left-2 flex h-3.5 w-3.5 rounded-full bg-teal-600"></span>
             <p class="font-bold text-foreground">4. Shots & Cavity: ${item.shots} Shots @ ${item.shotWeight}g</p>
             <p class="text-[0.68rem] text-muted-foreground">Mould KVT: ${item.mouldKvt} • Actual KVT: ${item.actualKvt}</p>
+            <p class="text-[0.68rem] text-teal-800 font-semibold">QC-1 (After Shots): <strong>${item.shotsQcStatus || 'Pending'}</strong> ${item.shotsQcInspector ? '(' + item.shotsQcInspector + ')' : ''}</p>
           </li>
           <li class="ml-4">
             <span class="absolute -left-2 flex h-3.5 w-3.5 rounded-full bg-orange-500"></span>
@@ -1783,7 +1803,7 @@
           </li>
           <li class="ml-4">
             <span class="absolute -left-2 flex h-3.5 w-3.5 rounded-full bg-rose-600"></span>
-            <p class="font-bold text-foreground">7. Quality Check (QC): <span class="text-rose-700">${item.qcStatus}</span></p>
+            <p class="font-bold text-foreground">7. Final Quality Check (QC-2): <span class="text-rose-700">${item.qcStatus}</span></p>
             <p class="text-[0.68rem] text-muted-foreground">OK Wt: ${item.qcOkKg} kg • Rejected: ${item.qcRejKg} kg • Inspector: ${item.qcInspector || '—'}</p>
           </li>
           <li class="ml-4">
@@ -2652,6 +2672,20 @@
   // -------------------------------------------------------------------------
   // VIEW 4: QUALITY MODULE (Mandatory QC Gate)
   // -------------------------------------------------------------------------
+  function approveShotsQcQuick(orderId, itemIdx) {
+    const order = state.orders.find(o => o.id === orderId);
+    if (!order) return;
+    const item = order.items[itemIdx];
+    item.shotsQcStatus = "QC-1 Approved";
+    item.shotsQcInspector = "Kiran (QC Lead)";
+    item.updatedBy = "Kiran (QC Lead)";
+    item.updatedAt = nowFormatted();
+    item.auditLog.push({ status: item.status, by: "Kiran (QC Lead)", at: nowFormatted(), note: "QC-1 (Post-Shots) Approved — Cleared for Job Work / Finishing" });
+    logSessionAction("Quality", "QC-1 Approved (After Shots)", `${order.id} (${item.code}) post-shots QC approved`, "Kiran (QC Lead)", order.company);
+    saveState();
+    renderApp();
+  }
+
   function approveQcQuick(orderId, itemIdx) {
     const order = state.orders.find(o => o.id === orderId);
     if (!order) return;
@@ -2661,8 +2695,8 @@
     item.qcInspector = "Kiran (QC Lead)";
     item.updatedBy = "Kiran (QC Lead)";
     item.updatedAt = nowFormatted();
-    item.auditLog.push({ status: "QC Approved", by: "Kiran (QC Lead)", at: nowFormatted(), note: "Passed colour, burr & fitting QC gate — Unlocked for Dispatch" });
-    logSessionAction("Quality", "QC Approved", `${order.id} (${item.code}) approved by Kiran`, "Kiran (QC Lead)", order.company);
+    item.auditLog.push({ status: "QC Approved", by: "Kiran (QC Lead)", at: nowFormatted(), note: "QC-2 (Final QC) Approved — Unlocked for Dispatch" });
+    logSessionAction("Quality", "QC-2 Approved (Final)", `${order.id} (${item.code}) final QC approved by Kiran`, "Kiran (QC Lead)", order.company);
     saveState();
     renderApp();
   }
@@ -2673,45 +2707,54 @@
       <div class="space-y-5">
         <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-extrabold text-rose-900">Quality Check (QC Gate) — Mandatory Before Dispatch</h2>
-            <p class="text-xs text-rose-800">Batches must pass QC inspection before moving to Ready Stock or In-Transit towards Swati, Sudhi & Vilaano</p>
+            <h2 class="text-sm font-extrabold text-rose-900">2-Stage Quality Check (QC-1 After Shots + QC-2 Final Before Dispatch)</h2>
+            <p class="text-xs text-rose-800">Har product ko 2 baar QC approval pass karna hoga: (1) Step 4 Shots ke baad, aur (2) Step 7 Final Dispatch se pehle</p>
           </div>
         </div>
 
         <div class="rounded-xl border border-border bg-card overflow-hidden">
-          <table class="w-full text-left text-xs">
-            <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
-              <tr>
-                <th class="px-4 py-2.5">Order & Company</th>
-                <th class="px-4 py-2.5">Item</th>
-                <th class="px-4 py-2.5">Return / Produced Wt</th>
-                <th class="px-4 py-2.5">QC Status</th>
-                <th class="px-4 py-2.5 text-right">QC Action</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border">
-              ${allItems.map(({ order, item, idx }) => `
-                <tr class="hover:bg-muted/50">
-                  <td class="px-4 py-3">
-                    <span class="font-mono font-bold text-primary">${order.id}</span>
-                    <span class="ml-1.5 rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(order.company)}">${order.company}</span>
-                  </td>
-                  <td class="px-4 py-3 font-bold">${item.code} — ${item.name}</td>
-                  <td class="px-4 py-3">Usable: <strong>${item.returnPcsKg} kg</strong> • Runner: ${item.returnRunnerKg} kg</td>
-                  <td class="px-4 py-3">
-                    <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(item.qcStatus)}">${item.qcStatus}</span>
-                  </td>
-                  <td class="px-4 py-3 text-right space-x-1.5">
-                    ${item.qcStatus !== "QC Approved" ? `
-                      <button type="button" onclick="approveQcQuick('${order.id}', ${idx})" class="rounded-lg bg-emerald-600 px-3 py-1 text-[0.7rem] font-bold text-white hover:bg-emerald-700">
-                        Approve QC Pass
-                      </button>
-                    ` : `<span class="text-[0.68rem] font-bold text-emerald-700">Approved by ${item.qcInspector || 'QC'}</span>`}
-                  </td>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
+                <tr>
+                  <th class="px-4 py-2.5">Order & Company</th>
+                  <th class="px-4 py-2.5">Item</th>
+                  <th class="px-4 py-2.5">QC-1 (After Shots • Step 4)</th>
+                  <th class="px-4 py-2.5">QC-2 (Final • Step 7)</th>
+                  <th class="px-4 py-2.5 text-right">Approvals</th>
                 </tr>
-              `).join("")}
-            </tbody>
-          </table>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${allItems.map(({ order, item, idx }) => `
+                  <tr class="hover:bg-muted/50">
+                    <td class="px-4 py-3">
+                      <span class="font-mono font-bold text-primary">${order.id}</span>
+                      <span class="ml-1.5 rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(order.company)}">${order.company}</span>
+                    </td>
+                    <td class="px-4 py-3 font-bold">${item.code} — ${item.name}</td>
+                    <td class="px-4 py-3">
+                      <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${statusBadgeClass(item.shotsQcStatus || 'Pending')}">${item.shotsQcStatus || 'Pending'}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                      <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${statusBadgeClass(item.qcStatus)}">${item.qcStatus}</span>
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                      ${(item.shotsQcStatus || 'Pending') !== "QC-1 Approved" ? `
+                        <button type="button" onclick="approveShotsQcQuick('${order.id}', ${idx})" class="rounded-lg bg-teal-600 px-2.5 py-1 text-[0.68rem] font-bold text-white hover:bg-teal-700">
+                          Approve QC-1
+                        </button>
+                      ` : `<span class="text-[0.65rem] font-bold text-teal-700">QC-1 ✓</span>`}
+                      ${item.qcStatus !== "QC Approved" ? `
+                        <button type="button" onclick="approveQcQuick('${order.id}', ${idx})" class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[0.68rem] font-bold text-white hover:bg-emerald-700">
+                          Approve QC-2
+                        </button>
+                      ` : `<span class="text-[0.65rem] font-bold text-emerald-700 ml-1">QC-2 ✓</span>`}
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     `;
@@ -3037,6 +3080,9 @@
     document.getElementById("fmShotWeight").value = item.shotWeight || 0;
     document.getElementById("fmMouldKvt").value = item.mouldKvt || 0;
     document.getElementById("fmActualKvt").value = item.actualKvt || 0;
+    document.getElementById("fmShotsQcStatus").value = item.shotsQcStatus || "Pending";
+    document.getElementById("fmShotsQcInspector").value = item.shotsQcInspector || "";
+    document.getElementById("fmShotsQcRemark").value = item.shotsQcRemark || "";
     document.getElementById("fmOutsourced").value = item.outsourced || "No";
     document.getElementById("fmVendor").value = item.vendor || "";
     document.getElementById("fmReturnPcsKg").value = item.returnPcsKg || 0;
@@ -3098,6 +3144,7 @@
     }
     const bal = Math.max(0, Number(item.orderedQty || 0) - sendQty);
     document.getElementById("fmDispatchQty").value = sendQty;
+    document.getElementById("fmShotsQcStatus").value = "QC-1 Approved";
     document.getElementById("fmQcStatus").value = "QC Approved";
     document.getElementById("fmStatus").value = bal > 0 ? "Partial Dispatch / In Production" : "In Transit";
     if (!document.getElementById("fmRemark").value) {
@@ -3111,6 +3158,7 @@
   function onToggleProductReady(isReady) {
     if (isReady) {
       document.getElementById("fmStatus").value = "Ready in Stock";
+      document.getElementById("fmShotsQcStatus").value = "QC-1 Approved";
       document.getElementById("fmQcStatus").value = "QC Approved";
       const avail = Number(document.getElementById("fmSionaStockAvail").value || 0);
       if (avail > 0) document.getElementById("fmStockInHand").value = avail;
@@ -3208,11 +3256,12 @@
     let nextStatus = document.getElementById("fmStatus").value;
     order.priority = document.getElementById("fmPriority").value || "Normal";
     const dispatchQty = Number(document.getElementById("fmDispatchQty").value || 0);
+    const shotsQcStatus = document.getElementById("fmShotsQcStatus").value;
     const qcStatus = document.getElementById("fmQcStatus").value;
 
-    // Enforce QC Gate before Dispatch / In-Transit
-    if ((dispatchQty > 0 || nextStatus === "In Transit" || nextStatus === "Partial Dispatch / In Production") && qcStatus !== "QC Approved") {
-      alert("QC Gate Lock: Please complete and approve Quality Check (Step 7 = QC Approved) before dispatching goods!");
+    // Enforce 2-Stage QC Gate (QC-1 After Shots + QC-2 Step 7 Final) before Dispatch
+    if ((dispatchQty > 0 || nextStatus === "In Transit" || nextStatus === "Partial Dispatch / In Production") && (shotsQcStatus !== "QC-1 Approved" || qcStatus !== "QC Approved")) {
+      alert("2-Stage QC Gate Lock: Dispatch se pehle Step 4 (QC-1 After Shots) aur Step 7 (QC-2 Final QC) dono approve hona zaroori hai!");
       return;
     }
 
@@ -3256,6 +3305,9 @@
     item.shotWeight = Number(document.getElementById("fmShotWeight").value || 0);
     item.mouldKvt = Number(document.getElementById("fmMouldKvt").value || 0);
     item.actualKvt = Number(document.getElementById("fmActualKvt").value || 0);
+    item.shotsQcStatus = shotsQcStatus;
+    item.shotsQcInspector = document.getElementById("fmShotsQcInspector").value;
+    item.shotsQcRemark = document.getElementById("fmShotsQcRemark").value;
     item.outsourced = document.getElementById("fmOutsourced").value;
     item.vendor = document.getElementById("fmVendor").value;
     item.returnPcsKg = Number(document.getElementById("fmReturnPcsKg").value || 0);
