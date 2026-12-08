@@ -736,6 +736,18 @@
   function getSortedOrders(list) {
     return [...(list || state.orders)].sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority));
   }
+  function isBrandViewOnly() {
+    return ["Sudhi Impex", "Swati Enterprise", "Vilaano"].includes(state.selectedCompany);
+  }
+  function viewOnlyBannerHtml(moduleLabel) {
+    if (!isBrandViewOnly()) return "";
+    return `
+      <div class="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-amber-900">👁️ View-Only Mode (${state.selectedCompany}) — ${moduleLabel} ko sirf Siona Plasto team update kar sakti hai.</span>
+        <span class="rounded-full border border-amber-300 bg-white px-2.5 py-0.5 text-[0.65rem] font-extrabold text-amber-800">View Only</span>
+      </div>
+    `;
+  }
 
   // Core Operational Modules in Sidebar + Vilaano E-Commerce Hub
   const OPERATIONAL_MODULES = [
@@ -2214,12 +2226,14 @@
   }
 
   function renderPurchaseView() {
+    const viewOnly = isBrandViewOnly();
     const q1Bags = state.bags.filter(b => b.quality === "Quality 1");
     const q2Bags = state.bags.filter(b => b.quality === "Quality 2");
     const q3Bags = state.bags.filter(b => b.quality === "Quality 3");
 
     return `
       <div class="space-y-6">
+        ${viewOnlyBannerHtml("Purchase (Raw Material)")}
         <!-- Quality 1, 2, 3 Bag Summary Cards -->
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
           ${[
@@ -2245,6 +2259,7 @@
           }).join("")}
         </div>
 
+        ${!viewOnly ? `
         <!-- Inward 25kg Bags & Auto-Generate QR Codes -->
         <div class="rounded-xl border border-border bg-card p-5">
           <h2 class="text-sm font-extrabold text-foreground">Purchase Inward — Generate 25 kg Bag QR Codes</h2>
@@ -2275,6 +2290,7 @@
             </button>
           </form>
         </div>
+        ` : ''}
 
         <!-- 25 kg Bag QR Registry with Visual Fill Bars -->
         <div class="rounded-xl border border-border bg-card overflow-hidden">
@@ -2389,6 +2405,7 @@
   }
 
   function renderProductionView() {
+    const viewOnly = isBrandViewOnly();
     const tabs = [
       "Under Production",
       "Raw Material (Q1/Q2/Q3)",
@@ -2398,6 +2415,7 @@
 
     let bodyHtml = "";
     if (state.productionSubTab === "Under Production") {
+      const prodOrders = getSortedOrders(state.orders).filter(o => !viewOnly || o.company === state.selectedCompany);
       bodyHtml = `
         <div class="rounded-xl border border-border bg-card overflow-hidden">
           <div class="border-b border-border px-4 py-3 flex items-center justify-between">
@@ -2417,7 +2435,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-border">
-                ${getSortedOrders(state.orders).flatMap(o => o.items.map((it, idx) => {
+                ${prodOrders.flatMap(o => o.items.map((it, idx) => {
                   const pow = Number(it.q1||0) + Number(it.q2||0) + Number(it.q3||0);
                   const gap = getStockGap(it.code, it.orderedQty);
                   return `
@@ -2454,9 +2472,11 @@
                         <p class="mt-0.5 text-[0.65rem] text-muted-foreground">${it.updatedBy} • ${it.updatedAt}</p>
                       </td>
                       <td class="px-4 py-3 text-right">
-                        <button type="button" onclick="openFloorModal('${o.id}', ${idx})" class="rounded-lg bg-primary px-3 py-1.5 text-[0.7rem] font-bold text-primary-foreground hover:bg-indigo-700">
-                          Update 9 Steps
-                        </button>
+                        ${!viewOnly ? `
+                          <button type="button" onclick="openFloorModal('${o.id}', ${idx})" class="rounded-lg bg-primary px-3 py-1.5 text-[0.7rem] font-bold text-primary-foreground hover:bg-indigo-700">
+                            Update 9 Steps
+                          </button>
+                        ` : `<span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[0.65rem] font-bold text-slate-600">View Only</span>`}
                       </td>
                     </tr>
                   `;
@@ -2471,6 +2491,7 @@
       const companies = ["Swati Enterprise", "Sudhi Impex", "Vilaano"];
       bodyHtml = `
         <div class="space-y-6">
+          ${!viewOnly ? `
           <!-- Operator Floor QR Bag Scanner -->
           <div class="rounded-xl border border-purple-200 bg-purple-50/40 p-5">
             <h3 class="text-sm font-extrabold text-purple-900">Operator Floor 25 kg Bag QR Scanner (FIFO & Partial Bag First)</h3>
@@ -2501,6 +2522,7 @@
               </button>
             </form>
           </div>
+          ` : ''}
 
           <!-- Din ka Total Count (Quality-Wise AND Company-Wise Daily Powder Used) -->
           <div class="rounded-xl border border-border bg-card p-5">
@@ -2550,6 +2572,7 @@
       const nextMachId = `M-${String(state.machines.length + 1).padStart(2, "0")}`;
       bodyHtml = `
         <div class="space-y-5">
+          ${!viewOnly ? `
           <!-- Add New Machine Form -->
           <div class="rounded-xl border border-border bg-card p-4">
             <h3 class="text-sm font-extrabold text-foreground">Add New Machine & Operator</h3>
@@ -2586,6 +2609,7 @@
               </div>
             </form>
           </div>
+          ` : ''}
 
           <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
             <span class="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Green = Available</span>
@@ -2609,7 +2633,7 @@
                   <div class="grid grid-cols-2 gap-2">
                     <div>
                       <label class="mb-1 block text-[0.65rem] font-bold text-slate-600">Machine Status</label>
-                      <select id="mStatus_${m.id}" class="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-bold">
+                      <select id="mStatus_${m.id}" ${viewOnly ? 'disabled' : ''} class="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-bold disabled:opacity-70">
                         <option value="Green" ${m.status === 'Green' ? 'selected' : ''}>Green (Available)</option>
                         <option value="Orange" ${m.status === 'Orange' ? 'selected' : ''}>Orange (Running)</option>
                         <option value="Red" ${m.status === 'Red' ? 'selected' : ''}>Red (Maintenance)</option>
@@ -2617,14 +2641,16 @@
                     </div>
                     <div>
                       <label class="mb-1 block text-[0.65rem] font-bold text-slate-600">Aaj Ka Operator</label>
-                      <input id="mOp_${m.id}" value="${m.operator}" class="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold" />
+                      <input id="mOp_${m.id}" value="${m.operator}" ${viewOnly ? 'readonly' : ''} class="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold" />
                     </div>
                   </div>
                   <div class="flex items-center justify-between pt-1">
                     <span class="text-[0.65rem] text-muted-foreground">Updated: ${m.assignedAt}</span>
-                    <button type="button" onclick="updateMachineStatusAndOp('${m.id}')" class="rounded-lg bg-slate-900 px-3 py-1 text-[0.68rem] font-bold text-white hover:bg-primary">
-                      Save Roster
-                    </button>
+                    ${!viewOnly ? `
+                      <button type="button" onclick="updateMachineStatusAndOp('${m.id}')" class="rounded-lg bg-slate-900 px-3 py-1 text-[0.68rem] font-bold text-white hover:bg-primary">
+                        Save Roster
+                      </button>
+                    ` : `<span class="text-[0.65rem] font-bold text-slate-500">View Only</span>`}
                   </div>
                 </div>
               `;
@@ -2657,6 +2683,7 @@
 
     return `
       <div class="space-y-5">
+        ${viewOnlyBannerHtml("Production")}
         <div class="flex flex-wrap gap-2 border-b border-border pb-3">
           ${tabs.map(t => `
             <button type="button" onclick="setProductionTab('${t}')" class="rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${state.productionSubTab === t ? 'bg-primary text-primary-foreground shadow-sm' : 'border border-border bg-card text-slate-600 hover:bg-muted'}">
@@ -2702,9 +2729,13 @@
   }
 
   function renderQualityView() {
-    const allItems = getSortedOrders(state.orders).flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
+    const viewOnly = isBrandViewOnly();
+    const allItems = getSortedOrders(state.orders)
+      .filter(o => !viewOnly || o.company === state.selectedCompany)
+      .flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
     return `
       <div class="space-y-5">
+        ${viewOnlyBannerHtml("Quality Check")}
         <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-extrabold text-rose-900">2-Stage Quality Check (QC-1 After Shots + QC-2 Final Before Dispatch)</h2>
@@ -2739,16 +2770,18 @@
                       <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${statusBadgeClass(item.qcStatus)}">${item.qcStatus}</span>
                     </td>
                     <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                      ${(item.shotsQcStatus || 'Pending') !== "QC-1 Approved" ? `
-                        <button type="button" onclick="approveShotsQcQuick('${order.id}', ${idx})" class="rounded-lg bg-teal-600 px-2.5 py-1 text-[0.68rem] font-bold text-white hover:bg-teal-700">
-                          Approve QC-1
-                        </button>
-                      ` : `<span class="text-[0.65rem] font-bold text-teal-700">QC-1 ✓</span>`}
-                      ${item.qcStatus !== "QC Approved" ? `
-                        <button type="button" onclick="approveQcQuick('${order.id}', ${idx})" class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[0.68rem] font-bold text-white hover:bg-emerald-700">
-                          Approve QC-2
-                        </button>
-                      ` : `<span class="text-[0.65rem] font-bold text-emerald-700 ml-1">QC-2 ✓</span>`}
+                      ${!viewOnly ? `
+                        ${(item.shotsQcStatus || 'Pending') !== "QC-1 Approved" ? `
+                          <button type="button" onclick="approveShotsQcQuick('${order.id}', ${idx})" class="rounded-lg bg-teal-600 px-2.5 py-1 text-[0.68rem] font-bold text-white hover:bg-teal-700">
+                            Approve QC-1
+                          </button>
+                        ` : `<span class="text-[0.65rem] font-bold text-teal-700">QC-1 ✓</span>`}
+                        ${item.qcStatus !== "QC Approved" ? `
+                          <button type="button" onclick="approveQcQuick('${order.id}', ${idx})" class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[0.68rem] font-bold text-white hover:bg-emerald-700">
+                            Approve QC-2
+                          </button>
+                        ` : `<span class="text-[0.65rem] font-bold text-emerald-700 ml-1">QC-2 ✓</span>`}
+                      ` : `<span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[0.65rem] font-bold text-slate-600">View Only</span>`}
                     </td>
                   </tr>
                 `).join("")}
@@ -2764,9 +2797,14 @@
   // VIEW 5: JOB WORK MODULE (Outsourcing Issue & Return)
   // -------------------------------------------------------------------------
   function renderJobWorkView() {
-    const jwItems = getSortedOrders(state.orders).flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
+    const viewOnly = isBrandViewOnly();
+    const jwItems = getSortedOrders(state.orders)
+      .filter(o => !viewOnly || o.company === state.selectedCompany)
+      .flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
     return `
-      <div class="rounded-xl border border-border bg-card overflow-hidden">
+      <div class="space-y-4">
+        ${viewOnlyBannerHtml("Job Work")}
+        <div class="rounded-xl border border-border bg-card overflow-hidden">
         <div class="border-b border-border px-4 py-3">
           <h2 class="text-sm font-extrabold text-foreground">Job Work & Outsourcing Ledger</h2>
           <p class="text-xs text-muted-foreground">Track goods sent to plating/polishing/assembly vendors and verify Return Pcs Weight vs Runner Weight</p>
@@ -2794,14 +2832,17 @@
                   <td class="px-4 py-3 font-bold text-emerald-700">${item.returnPcsKg} kg</td>
                   <td class="px-4 py-3 font-bold text-amber-700">${item.returnRunnerKg} kg</td>
                   <td class="px-4 py-3 text-right">
-                    <button type="button" onclick="openFloorModal('${order.id}', ${idx})" class="rounded-lg border border-border px-2.5 py-1 text-[0.7rem] font-bold hover:bg-muted">
-                      Log Return
-                    </button>
+                    ${!viewOnly ? `
+                      <button type="button" onclick="openFloorModal('${order.id}', ${idx})" class="rounded-lg border border-border px-2.5 py-1 text-[0.7rem] font-bold hover:bg-muted">
+                        Log Return
+                      </button>
+                    ` : `<span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[0.65rem] font-bold text-slate-600">View Only</span>`}
                   </td>
                 </tr>
               `).join("")}
             </tbody>
           </table>
+        </div>
         </div>
       </div>
     `;
