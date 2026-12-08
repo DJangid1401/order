@@ -1127,9 +1127,15 @@
 
   function selectCompany(compId) {
     state.selectedCompany = compId;
-    if (compId !== "All" && state.activeModule === "Dashboard") {
+    if (compId !== "Vilaano" && state.activeModule === "Ecommerce") {
+      state.activeModule = compId === "Siona Plasto" ? "Production" : (compId === "All" ? "Dashboard" : "Order");
+    }
+    if (compId === "Siona Plasto" && (state.activeModule === "Order" || state.activeModule === "Dashboard")) {
+      state.activeModule = "Production";
+    } else if (compId !== "All" && state.activeModule === "Dashboard") {
       state.activeModule = "Order";
     }
+    logSessionAction("Navigation", "Company Switched", `Switched workspace to ${compId}`);
     saveState();
     document.getElementById("companyDropdownMenu").classList.add("hidden");
     closeMobileSidebar();
@@ -1212,6 +1218,8 @@
 
     navHtml += `<p class="px-2 mb-1.5 text-[0.6rem] font-bold uppercase tracking-wider text-muted-foreground">Core Operations</p><ul class="space-y-1">`;
     OPERATIONAL_MODULES.forEach(mod => {
+      if (mod.id === "Ecommerce" && state.selectedCompany !== "Vilaano") return;
+      if (mod.id === "Order" && state.selectedCompany === "Siona Plasto") return;
       const active = state.activeModule === mod.id;
       let badgePill = "";
       if (mod.id === "Order") {
