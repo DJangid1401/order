@@ -2,19 +2,19 @@
  * ERP Hub — Google Sheets 2-Way Sync (Company-Wise Tabs & Complete 9-Step Process)
  * Target Spreadsheet ID: 1wudFT2dl2Tvoe8tXGcrba4BW9idgZfF0FeJ-z2_bzvI
  *
- * Tabs created at bottom:
- * 1. Swati Enterprise  (Orders 9-Step Process + Swati Retail Sales)
- * 2. Sudhi Impex       (Orders 9-Step Process + Sudhi Retail Sales)
- * 3. Vilaano           (Orders 9-Step Process + Vilaano E-Com + Vilaano Sales)
- * 4. Siona Plasto      (All Floor Production + 25kg Bag QR Registry + Machine Roster)
- * 5. Sync_Snapshot     (Full JSON backup for 2-way Pull across devices)
+ * Exact Bottom Tabs:
+ * 1. Swati         (Swati Enterprise orders + Siona 9-step updates + Swati Retail Sales)
+ * 2. Sudhi         (Sudhi Impex orders + Siona 9-step updates + Sudhi Retail Sales)
+ * 3. Vilaano       (Vilaano orders + Siona 9-step updates + Vilaano E-Com + Vilaano Sales)
+ * 4. Siona Plasto  (Siona team master view of all brand orders + 25kg Bag QR + Machine Roster)
+ * 5. Sync_Snapshot (Full JSON backup for 2-way Pull across devices)
  */
 
 const SPREADSHEET_ID = "1wudFT2dl2Tvoe8tXGcrba4BW9idgZfF0FeJ-z2_bzvI";
 
 const PROCESS_HEADERS = [
   "Order ID",
-  "Company",
+  "Brand / Company",
   "Order Date",
   "Target Date",
   "Item Code",
@@ -48,7 +48,7 @@ const PROCESS_HEADERS = [
   "9. Challan / LR No",
   "9. Vehicle No",
   "9. Driver",
-  "Updated By",
+  "Updated By (Siona / Brand)",
   "Updated At",
   "Audit History"
 ];
@@ -133,20 +133,17 @@ function writeSectionedSheet(ss, sheetName, headerColor, sections) {
 
   let currentRow = 1;
   sections.forEach((sec, idx) => {
-    if (idx > 0) currentRow += 1; // blank separator row
+    if (idx > 0) currentRow += 1;
 
-    // Section Title
     sheet.getRange(currentRow, 1).setValue(sec.title).setFontWeight("bold").setFontSize(11);
     currentRow += 1;
 
-    // Headers
     sheet.getRange(currentRow, 1, 1, sec.headers.length)
       .setValues([sec.headers])
       .setFontWeight("bold")
       .setBackground(headerColor);
     currentRow += 1;
 
-    // Data rows
     if (sec.rows && sec.rows.length > 0) {
       sheet.getRange(currentRow, 1, sec.rows.length, sec.headers.length).setValues(sec.rows);
       currentRow += sec.rows.length;
@@ -196,10 +193,10 @@ function doPost(e) {
         .filter((s) => s.company === comp)
         .map((s) => [s.inv, s.company, s.customer, s.item, s.qty, s.rate, s.total, s.date]);
 
-    // 1. Swati Enterprise Tab
-    writeSectionedSheet(ss, "Swati Enterprise", "#fef3c7", [
+    // 1. Swati Tab (exact sheet name: Swati)
+    writeSectionedSheet(ss, "Swati", "#fef3c7", [
       {
-        title: "SWATI ENTERPRISE — COMPLETE 9-STEP PRODUCTION & DISPATCH TRACKER",
+        title: "SWATI ENTERPRISE — ORDERS TO SIONA & LIVE 9-STEP UPDATES",
         headers: PROCESS_HEADERS,
         rows: buildOrderProcessRows(state.orders, "Swati Enterprise"),
       },
@@ -210,10 +207,10 @@ function doPost(e) {
       },
     ]);
 
-    // 2. Sudhi Impex Tab
-    writeSectionedSheet(ss, "Sudhi Impex", "#d1fae5", [
+    // 2. Sudhi Tab (exact sheet name: Sudhi)
+    writeSectionedSheet(ss, "Sudhi", "#d1fae5", [
       {
-        title: "SUDHI IMPEX — COMPLETE 9-STEP PRODUCTION & DISPATCH TRACKER",
+        title: "SUDHI IMPEX — ORDERS TO SIONA & LIVE 9-STEP UPDATES",
         headers: PROCESS_HEADERS,
         rows: buildOrderProcessRows(state.orders, "Sudhi Impex"),
       },
@@ -224,7 +221,7 @@ function doPost(e) {
       },
     ]);
 
-    // 3. Vilaano Tab (Production + E-Commerce + Sales)
+    // 3. Vilaano Tab (exact sheet name: Vilaano)
     const ecomHeaders = [
       "E-Com Order ID", "Channel", "Date", "Customer", "SKU", "Item Name",
       "Qty (Pcs)", "Amount (INR)", "Payment", "Courier", "AWB", "Status", "Linked Prod Order", "Updated At"
@@ -236,7 +233,7 @@ function doPost(e) {
     ]);
     writeSectionedSheet(ss, "Vilaano", "#f3e8ff", [
       {
-        title: "VILAANO — COMPLETE 9-STEP PRODUCTION & DISPATCH TRACKER",
+        title: "VILAANO — ORDERS TO SIONA & LIVE 9-STEP UPDATES",
         headers: PROCESS_HEADERS,
         rows: buildOrderProcessRows(state.orders, "Vilaano"),
       },
@@ -252,7 +249,7 @@ function doPost(e) {
       },
     ]);
 
-    // 4. Siona Plasto Tab (Consolidated Floor Queue + 25kg Bags + Machines)
+    // 4. Siona Plasto Tab (Siona Team Master View across all brands)
     const bagHeaders = ["QR Code", "Quality", "Initial (kg)", "Remaining (kg)", "Status", "Vendor", "Date", "Usage Logs"];
     const bagRows = (state.bags || []).map((b) => [
       b.qr, b.quality, b.initialKg, b.remainingKg, b.status, b.vendor, b.date, (b.logs || []).join(" | ")
@@ -263,7 +260,7 @@ function doPost(e) {
     ]);
     writeSectionedSheet(ss, "Siona Plasto", "#dbeafe", [
       {
-        title: "SIONA PLASTO — ALL-BRAND FLOOR 9-STEP PRODUCTION QUEUE",
+        title: "SIONA PLASTO — ALL BRANDS 9-STEP FLOOR PRODUCTION QUEUE",
         headers: PROCESS_HEADERS,
         rows: buildOrderProcessRows(state.orders, null),
       },
