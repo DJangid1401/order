@@ -236,6 +236,7 @@
               <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Current Stage Status</label>
               <select id="fmStatus" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none focus:border-primary">
                 <option value="Pending">Pending</option>
+                <option value="Ready in Stock">Ready in Stock (Product Ready)</option>
                 <option value="In Production">In Production</option>
                 <option value="Job Work">Job Work (Outsourcing)</option>
                 <option value="QC Pending">QC Pending</option>
@@ -252,6 +253,22 @@
               <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Floor Remark</label>
               <input id="fmRemark" placeholder="Shift note or status remark..." class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none focus:border-primary" />
             </div>
+          </div>
+
+          <!-- Individual Product Siona Stock & Ready Status -->
+          <div class="mt-3 grid grid-cols-1 gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 sm:grid-cols-3 items-center">
+            <div>
+              <label class="mb-1 block text-[0.68rem] font-bold text-emerald-900">Already in Siona Stock (<span id="fmOrderedUnit">Qty</span>)</label>
+              <input id="fmSionaStockAvail" type="number" step="0.01" min="0" oninput="recalcModalStockGap()" class="w-full rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-extrabold text-emerald-950 outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <span class="block text-[0.68rem] font-bold text-slate-600">Shortfall / Extra to Produce</span>
+              <span id="fmModalShortfallText" class="mt-1 inline-block rounded-full border px-2.5 py-0.5 text-xs font-extrabold">0</span>
+            </div>
+            <label class="flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-3 py-2 cursor-pointer">
+              <input id="fmProductReadyCheck" type="checkbox" onchange="onToggleProductReady(this.checked)" class="h-4 w-4 accent-emerald-600" />
+              <span class="text-[0.72rem] font-bold text-emerald-900">Hamare paas ready hai (Product Ready)</span>
+            </label>
           </div>
         </div>
 
@@ -649,6 +666,7 @@
 
   const STATUS_STYLES = {
     "Pending": "bg-amber-50 text-amber-700 border-amber-200",
+    "Ready in Stock": "bg-emerald-50 text-emerald-700 border-emerald-200",
     "In Production": "bg-blue-50 text-blue-700 border-blue-200",
     "Job Work": "bg-orange-50 text-orange-700 border-orange-200",
     "QC Pending": "bg-rose-50 text-rose-700 border-rose-200",
@@ -994,8 +1012,9 @@
   function getOrderRollupStatus(order) {
     const statuses = order.items.map(i => i.status);
     if (statuses.every(s => s === "Delivered")) return "Delivered";
+    if (statuses.every(s => s === "Ready in Stock" || s === "Delivered")) return "Ready in Stock";
     if (statuses.some(s => s === "In Transit")) return "In Transit";
-    if (statuses.some(s => s === "In Production" || s === "Job Work" || s === "QC Pending" || s === "QC Approved")) return "In Production";
+    if (statuses.some(s => s === "In Production" || s === "Job Work" || s === "QC Pending" || s === "QC Approved" || s === "Ready in Stock")) return "In Production";
     return "Pending";
   }
   function getSionaStock(code) {
@@ -2802,6 +2821,10 @@
     document.getElementById("fmStatus").value = item.status;
     document.getElementById("fmUpdatedBy").value = item.operator || item.updatedBy || "";
     document.getElementById("fmRemark").value = "";
+    document.getElementById("fmOrderedUnit").textContent = `Ordered: ${item.orderedQty} ${item.unit}`;
+    document.getElementById("fmSionaStockAvail").value = getSionaStock(item.code);
+    document.getElementById("fmProductReadyCheck").checked = item.status === "Ready in Stock" || Boolean(item.productReady);
+    recalcModalStockGap();
     document.getElementById("fmQ1").value = item.q1 || 0;
     document.getElementById("fmQ2").value = item.q2 || 0;
     document.getElementById("fmQ3").value = item.q3 || 0;
@@ -2831,6 +2854,33 @@
 
   function closeFloorModal() {
     document.getElementById("floorModal").classList.add("hidden");
+  }
+
+  function recalcModalStockGap() {
+    const orderId = document.getElementById("fmOrderId").value;
+    const itemIdx = Number(document.getElementById("fmItemIdx").value);
+    const order = state.orders.find(o => o.id === orderId);
+    const item = order?.items[itemIdx];
+    if (!item) return;
+    const avail = Number(document.getElementById("fmSionaStockAvail").value || 0);
+    const shortfall = Math.max(0, Number(item.orderedQty || 0) - avail);
+    const el = document.getElementById("fmModalShortfallText");
+    if (shortfall > 0) {
+      el.textContent = `${shortfall.toLocaleString("en-IN")} ${item.unit} Extra Needed`;
+      el.className = "mt-1 inline-block rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-extrabold text-rose-700";
+    } else {
+      el.textContent = `0 Shortfall • Full Stock Ready ✓`;
+      el.className = "mt-1 inline-block rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800";
+    }
+  }
+
+  function onToggleProductReady(isReady) {
+    if (isReady) {
+      document.getElementById("fmStatus").value = "Ready in Stock";
+      document.getElementById("fmQcStatus").value = "QC Approved";
+      const avail = Number(document.getElementById("fmSionaStockAvail").value || 0);
+      if (avail > 0) document.getElementById("fmStockInHand").value = avail;
+    }
   }
 
   function onModalMachineSelect() {
@@ -2938,7 +2988,14 @@
 
     const updatedBy = document.getElementById("fmUpdatedBy").value;
     const ts = nowFormatted();
-    const remark = document.getElementById("fmRemark").value || `Status updated to ${nextStatus}`;
+    const sionaAvail = Number(document.getElementById("fmSionaStockAvail").value || 0);
+    const productReady = document.getElementById("fmProductReadyCheck").checked;
+    if (!state.sionaStock) state.sionaStock = {};
+    state.sionaStock[item.code] = sionaAvail;
+    item.sionaStockAtOrder = sionaAvail;
+    item.shortfallQty = Math.max(0, Number(item.orderedQty || 0) - sionaAvail);
+    item.productReady = productReady;
+    const remark = document.getElementById("fmRemark").value || (productReady ? `Ready in Siona Stock: ${sionaAvail} ${item.unit} available` : `Status updated to ${nextStatus}`);
 
     item.status = nextStatus;
     item.updatedBy = updatedBy;
