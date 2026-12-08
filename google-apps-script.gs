@@ -21,6 +21,8 @@ const PROCESS_HEADERS = [
   "Item Name",
   "Ordered Qty",
   "Unit",
+  "Siona Stock Available",
+  "Shortfall / Extra Needed",
   "1. Current Status",
   "2. Q1 Powder (kg)",
   "2. Q2 Powder (kg)",
@@ -65,11 +67,16 @@ function getOrCreateSheet(ss, name) {
   return sheet;
 }
 
-function buildOrderProcessRows(orders, companyFilter) {
+function buildOrderProcessRows(orders, companyFilter, sionaStockMap) {
   const rows = [];
   (orders || []).forEach((o) => {
     if (companyFilter && o.company !== companyFilter) return;
     (o.items || []).forEach((it) => {
+      const ordQty = Number(it.orderedQty || 0);
+      const availStock = sionaStockMap && sionaStockMap[it.code] !== undefined
+        ? Number(sionaStockMap[it.code])
+        : Number(it.sionaStockAtOrder || 0);
+      const shortfall = Math.max(0, ordQty - availStock);
       const q1 = Number(it.q1 || 0);
       const q2 = Number(it.q2 || 0);
       const q3 = Number(it.q3 || 0);
@@ -88,8 +95,10 @@ function buildOrderProcessRows(orders, companyFilter) {
         o.targetDate || "",
         it.code || "",
         it.name || "",
-        Number(it.orderedQty || 0),
+        ordQty,
         it.unit || "",
+        availStock,
+        shortfall,
         it.status || "",
         q1,
         q2,
@@ -198,7 +207,7 @@ function doPost(e) {
       {
         title: "SWATI ENTERPRISE — ORDERS TO SIONA & LIVE 9-STEP UPDATES",
         headers: PROCESS_HEADERS,
-        rows: buildOrderProcessRows(state.orders, "Swati Enterprise"),
+        rows: buildOrderProcessRows(state.orders, "Swati Enterprise", state.sionaStock),
       },
       {
         title: "SWATI ENTERPRISE — RETAIL & B2B SALES INVOICES",
@@ -212,7 +221,7 @@ function doPost(e) {
       {
         title: "SUDHI IMPEX — ORDERS TO SIONA & LIVE 9-STEP UPDATES",
         headers: PROCESS_HEADERS,
-        rows: buildOrderProcessRows(state.orders, "Sudhi Impex"),
+        rows: buildOrderProcessRows(state.orders, "Sudhi Impex", state.sionaStock),
       },
       {
         title: "SUDHI IMPEX — RETAIL & B2B SALES INVOICES",
@@ -235,7 +244,7 @@ function doPost(e) {
       {
         title: "VILAANO — ORDERS TO SIONA & LIVE 9-STEP UPDATES",
         headers: PROCESS_HEADERS,
-        rows: buildOrderProcessRows(state.orders, "Vilaano"),
+        rows: buildOrderProcessRows(state.orders, "Vilaano", state.sionaStock),
       },
       {
         title: "VILAANO E-COMMERCE ORDERS (AMAZON, FLIPKART, MEESHO, VILAANO.IN)",
@@ -262,7 +271,7 @@ function doPost(e) {
       {
         title: "SIONA PLASTO — ALL BRANDS 9-STEP FLOOR PRODUCTION QUEUE",
         headers: PROCESS_HEADERS,
-        rows: buildOrderProcessRows(state.orders, null),
+        rows: buildOrderProcessRows(state.orders, null, state.sionaStock),
       },
       {
         title: "SIONA PLASTO — 25 KG RAW MATERIAL BAG QR REGISTRY",

@@ -676,14 +676,14 @@
   ];
 
   const PRODUCT_CATALOG = [
-    { code: "PRD-00441", name: "Golden Bead 6mm ABS", company: "Swati Enterprise", unit: "Kgs", price: 320 },
-    { code: "PRD-00442", name: "Antique Jhumka Cap", company: "Swati Enterprise", unit: "Pcs", price: 4.5 },
-    { code: "PRD-00443", name: "Pendant Base Ring", company: "Sudhi Impex", unit: "Pcs", price: 3.2 },
-    { code: "PRD-00444", name: "Pearl Drop Spacer", company: "Sudhi Impex", unit: "Kgs", price: 380 },
-    { code: "PRD-00445", name: "Designer Kundan Frame", company: "Swati Enterprise", unit: "Pcs", price: 6.0 },
-    { code: "PRD-00446", name: "Matte Claw Hair Clip 8cm", company: "Vilaano", unit: "Pcs", price: 14.0 },
-    { code: "PRD-00447", name: "Banana Hair Clip Glossy", company: "Vilaano", unit: "Pcs", price: 18.0 },
-    { code: "PRD-00448", name: "Pearl Tic-Tac Clip Pair", company: "Vilaano", unit: "Pcs", price: 11.5 },
+    { code: "PRD-00441", name: "Golden Bead 6mm ABS", company: "Swati Enterprise", unit: "Kgs", price: 320, sionaStock: 18 },
+    { code: "PRD-00442", name: "Antique Jhumka Cap", company: "Swati Enterprise", unit: "Pcs", price: 4.5, sionaStock: 1800 },
+    { code: "PRD-00443", name: "Pendant Base Ring", company: "Sudhi Impex", unit: "Pcs", price: 3.2, sionaStock: 9000 },
+    { code: "PRD-00444", name: "Pearl Drop Spacer", company: "Sudhi Impex", unit: "Kgs", price: 380, sionaStock: 45 },
+    { code: "PRD-00445", name: "Designer Kundan Frame", company: "Swati Enterprise", unit: "Pcs", price: 6.0, sionaStock: 600 },
+    { code: "PRD-00446", name: "Matte Claw Hair Clip 8cm", company: "Vilaano", unit: "Pcs", price: 14.0, sionaStock: 2450 },
+    { code: "PRD-00447", name: "Banana Hair Clip Glossy", company: "Vilaano", unit: "Pcs", price: 18.0, sionaStock: 500 },
+    { code: "PRD-00448", name: "Pearl Tic-Tac Clip Pair", company: "Vilaano", unit: "Pcs", price: 11.5, sionaStock: 0 },
   ];
 
   // =========================================================================
@@ -717,6 +717,9 @@
       selectedOrderId: "ORD-1001",
       selectedItemIdx: 0,
       powderDateFilter: t,
+
+      // Siona Godown Ready Stock per SKU
+      sionaStock: Object.fromEntries(PRODUCT_CATALOG.map(p => [p.code, p.sionaStock])),
 
       // 25 kg Bags (PackUnit architecture)
       bags: [
@@ -994,6 +997,18 @@
     if (statuses.some(s => s === "In Transit")) return "In Transit";
     if (statuses.some(s => s === "In Production" || s === "Job Work" || s === "QC Pending" || s === "QC Approved")) return "In Production";
     return "Pending";
+  }
+  function getSionaStock(code) {
+    if (state.sionaStock && state.sionaStock[code] !== undefined) return Number(state.sionaStock[code]);
+    const p = PRODUCT_CATALOG.find(x => x.code === code);
+    return p ? Number(p.sionaStock || 0) : 0;
+  }
+  function getStockGap(code, orderedQty) {
+    const avail = getSionaStock(code);
+    const req = Number(orderedQty || 0);
+    const shortfall = Math.max(0, req - avail);
+    const usableFromStock = Math.min(avail, req);
+    return { avail, req, shortfall, usableFromStock };
   }
 
   // =========================================================================
@@ -1361,24 +1376,30 @@
     const by = document.getElementById("newOrdBy").value || comp;
     const ts = nowFormatted();
 
-    const validItems = draftOrderItems.filter(it => it.code && it.qty > 0).map(it => ({
-      code: it.code.toUpperCase(),
-      name: it.name || "Custom Moulded Item",
-      orderedQty: Number(it.qty),
-      unit: it.unit || "Pcs",
-      status: "Pending",
-      updatedBy: by,
-      updatedAt: ts,
-      q1: 0, q2: 0, q3: 0,
-      machine: "M-03", operator: "Mahesh Pal",
-      shots: 0, shotWeight: 18, mouldKvt: 8, actualKvt: 8,
-      outsourced: "No", vendor: "",
-      returnPcsKg: 0, returnRunnerKg: 0,
-      qcStatus: "Pending", qcOkKg: 0, qcRejKg: 0, qcInspector: "",
-      stockInHand: 0, storedQty: 0, dispatchQty: 0,
-      challan: "", vehicle: "", driver: "",
-      auditLog: [{ status: "Pending", by: by, at: ts, note: "Multi-item order placed to Siona Production Unit" }]
-    }));
+    const validItems = draftOrderItems.filter(it => it.code && it.qty > 0).map(it => {
+      const code = it.code.toUpperCase();
+      const gap = getStockGap(code, it.qty);
+      return {
+        code,
+        name: it.name || "Custom Moulded Item",
+        orderedQty: Number(it.qty),
+        sionaStockAtOrder: gap.avail,
+        shortfallQty: gap.shortfall,
+        unit: it.unit || "Pcs",
+        status: "Pending",
+        updatedBy: by,
+        updatedAt: ts,
+        q1: 0, q2: 0, q3: 0,
+        machine: "M-03", operator: "Mahesh Pal",
+        shots: 0, shotWeight: 18, mouldKvt: 8, actualKvt: 8,
+        outsourced: "No", vendor: "",
+        returnPcsKg: 0, returnRunnerKg: 0,
+        qcStatus: "Pending", qcOkKg: 0, qcRejKg: 0, qcInspector: "",
+        stockInHand: 0, storedQty: 0, dispatchQty: 0,
+        challan: "", vehicle: "", driver: "",
+        auditLog: [{ status: "Pending", by: by, at: ts, note: `Order placed (${gap.avail} in Siona stock, ${gap.shortfall} extra to produce)` }]
+      };
+    });
 
     if (validItems.length === 0) {
       alert("Please select at least 1 valid product code & quantity.");
@@ -1464,30 +1485,43 @@
 
             <!-- Multi-Item Rows -->
             <div class="space-y-2 rounded-xl border border-border bg-background p-3">
-              ${draftOrderItems.map((row, idx) => `
-                <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center">
-                  <div class="sm:col-span-4">
-                    <input list="prdCatalogList" value="${row.code}" onchange="onDraftCodeSelect(${idx}, this.value)" placeholder="Search/Type PRD-00441..." class="w-full rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs font-bold outline-none" />
+              ${draftOrderItems.map((row, idx) => {
+                const gap = getStockGap(row.code, row.qty);
+                return `
+                <div class="space-y-1.5 rounded-lg border border-border/60 bg-card/50 p-2">
+                  <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center">
+                    <div class="sm:col-span-4">
+                      <input list="prdCatalogList" value="${row.code}" onchange="onDraftCodeSelect(${idx}, this.value)" placeholder="Search/Type PRD-00441..." class="w-full rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs font-bold outline-none" />
+                    </div>
+                    <div class="sm:col-span-4">
+                      <input value="${row.name}" onchange="draftOrderItems[${idx}].name = this.value" placeholder="Product Description" class="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs outline-none" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <input type="number" min="1" value="${row.qty}" oninput="draftOrderItems[${idx}].qty = Number(this.value || 0)" onchange="renderViewport()" placeholder="Qty" class="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-bold outline-none" />
+                    </div>
+                    <div class="sm:col-span-2 flex items-center gap-1.5">
+                      <select onchange="draftOrderItems[${idx}].unit = this.value; renderViewport();" class="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold outline-none">
+                        <option value="Kgs" ${row.unit === 'Kgs' ? 'selected' : ''}>Kgs</option>
+                        <option value="Pcs" ${row.unit === 'Pcs' ? 'selected' : ''}>Pcs</option>
+                      </select>
+                      ${draftOrderItems.length > 1 ? `
+                        <button type="button" onclick="removeDraftItemRow(${idx})" class="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50">
+                          <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                      ` : ''}
+                    </div>
                   </div>
-                  <div class="sm:col-span-4">
-                    <input value="${row.name}" onchange="draftOrderItems[${idx}].name = this.value" placeholder="Product Description" class="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs outline-none" />
-                  </div>
-                  <div class="sm:col-span-2">
-                    <input type="number" min="1" value="${row.qty}" onchange="draftOrderItems[${idx}].qty = this.value" placeholder="Qty" class="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-bold outline-none" />
-                  </div>
-                  <div class="sm:col-span-2 flex items-center gap-1.5">
-                    <select onchange="draftOrderItems[${idx}].unit = this.value" class="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold outline-none">
-                      <option value="Kgs" ${row.unit === 'Kgs' ? 'selected' : ''}>Kgs</option>
-                      <option value="Pcs" ${row.unit === 'Pcs' ? 'selected' : ''}>Pcs</option>
-                    </select>
-                    ${draftOrderItems.length > 1 ? `
-                      <button type="button" onclick="removeDraftItemRow(${idx})" class="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50">
-                        <i data-lucide="trash-2" class="h-4 w-4"></i>
-                      </button>
-                    ` : ''}
-                  </div>
+                  ${row.code ? `
+                    <div class="flex flex-wrap items-center gap-2 text-[0.68rem]">
+                      <span class="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-bold text-blue-700">Siona Stock: ${gap.avail.toLocaleString("en-IN")} ${row.unit}</span>
+                      ${gap.shortfall > 0
+                        ? `<span class="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 font-bold text-rose-700">Shortfall (Extra Needed): ${gap.shortfall.toLocaleString("en-IN")} ${row.unit}</span>`
+                        : `<span class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700">100% Available in Siona Stock ✓</span>`
+                      }
+                    </div>
+                  ` : ''}
                 </div>
-              `).join("")}
+              `;}).join("")}
               <datalist id="prdCatalogList">
                 ${PRODUCT_CATALOG.map(p => `<option value="${p.code}">${p.name} (${p.company})</option>`).join("")}
               </datalist>
@@ -1521,11 +1555,19 @@
                     <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(getOrderRollupStatus(o))}">${getOrderRollupStatus(o)}</span>
                   </div>
                   <div class="space-y-1.5">
-                    ${o.items.map((it, iIdx) => `
+                    ${o.items.map((it, iIdx) => {
+                      const gap = getStockGap(it.code, it.orderedQty);
+                      return `
                       <div onclick="inspectOrderTimeline('${o.id}', ${iIdx})" class="cursor-pointer flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 hover:border-primary transition-colors ${activeOrder?.id === o.id && state.selectedItemIdx === iIdx ? 'ring-1 ring-primary' : ''}">
                         <div>
                           <p class="text-xs font-bold text-foreground"><span class="font-mono text-indigo-700">${it.code}</span> • ${it.name}</p>
-                          <p class="text-[0.65rem] text-muted-foreground">Qty: ${it.orderedQty} ${it.unit} • Updated by <strong>${it.updatedBy}</strong> (${it.updatedAt})</p>
+                          <p class="text-[0.65rem] text-muted-foreground">
+                            Ordered: <strong>${it.orderedQty} ${it.unit}</strong> • Siona Stock: <strong>${gap.avail}</strong> •
+                            ${gap.shortfall > 0
+                              ? `<span class="font-bold text-rose-600">Extra Needed: ${gap.shortfall} ${it.unit}</span>`
+                              : `<span class="font-bold text-emerald-700">In Stock ✓</span>`}
+                          </p>
+                          <p class="text-[0.63rem] text-muted-foreground">Updated by <strong>${it.updatedBy}</strong> (${it.updatedAt})</p>
                         </div>
                         <div class="flex items-center gap-2">
                           <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${statusBadgeClass(it.status)}">${it.status}</span>
@@ -1534,7 +1576,7 @@
                           </button>
                         </div>
                       </div>
-                    `).join("")}
+                    `;}).join("")}
                   </div>
                 </div>
               `).join("")}
@@ -2183,6 +2225,7 @@
               <tbody class="divide-y divide-border">
                 ${state.orders.flatMap(o => o.items.map((it, idx) => {
                   const pow = Number(it.q1||0) + Number(it.q2||0) + Number(it.q3||0);
+                  const gap = getStockGap(it.code, it.orderedQty);
                   return `
                     <tr class="hover:bg-muted/50">
                       <td class="px-4 py-3">
@@ -2191,7 +2234,12 @@
                       </td>
                       <td class="px-4 py-3">
                         <p class="font-bold text-foreground">${it.code} — ${it.name}</p>
-                        <p class="text-[0.68rem] text-muted-foreground">Order Qty: ${it.orderedQty} ${it.unit}</p>
+                        <p class="text-[0.68rem] text-muted-foreground">
+                          Ordered: <strong>${it.orderedQty} ${it.unit}</strong> • Siona Stock: <strong>${gap.avail}</strong> •
+                          ${gap.shortfall > 0
+                            ? `<span class="font-bold text-rose-600">Extra to Produce: ${gap.shortfall} ${it.unit}</span>`
+                            : `<span class="font-bold text-emerald-700">Ready in Stock ✓</span>`}
+                        </p>
                       </td>
                       <td class="px-4 py-3">
                         <p class="font-bold text-foreground">${it.machine || '—'}</p>
