@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP Hub — Siona Plasto, Sudhi Impex, Swati Enterprise & Vilaano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            background: 'hsl(210 40% 98%)',
+            foreground: 'hsl(222 47% 11%)',
+            card: 'hsl(0 0% 100%)',
+            primary: {
+              DEFAULT: 'hsl(243 75% 59%)',
+              foreground: 'hsl(0 0% 100%)',
+            },
+            secondary: {
+              DEFAULT: 'hsl(210 40% 96%)',
+              foreground: 'hsl(222 47% 11%)',
+            },
+            muted: {
+              DEFAULT: 'hsl(210 40% 96%)',
+              foreground: 'hsl(215 16% 47%)',
+            },
+            accent: {
+              DEFAULT: 'hsl(226 100% 97%)',
+              foreground: 'hsl(243 75% 59%)',
+            },
+            border: 'hsl(214 32% 91%)',
+          },
+          borderRadius: {
+            xl: '0.75rem',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { border-color: hsl(214 32% 91%); }
+    body {
+      background-color: hsl(210 40% 98%);
+      color: hsl(222 47% 11%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    @media print {
+      body * { visibility: hidden; }
+      #qrPrintArea, #qrPrintArea * { visibility: visible; }
+      #qrPrintArea { position: fixed; left: 0; top: 0; width: 100%; background: white; padding: 20px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex bg-background text-foreground overflow-x-hidden">
+
+  <!-- Mobile Overlay -->
+  <div id="mobileOverlay" onclick="closeMobileSidebar()" class="fixed inset-0 z-40 bg-slate-900/40 hidden md:hidden"></div>
+
+  <!-- LEFT SIDEBAR (Exact erp-siona Sidebar.jsx Layout & Colors) -->
+  <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 flex w-[260px] shrink-0 flex-col border-r border-border bg-card transition-transform duration-200 -translate-x-full md:static md:z-0 md:translate-x-0">
+    <!-- Brand & Company Switcher Header -->
+    <div class="border-b border-border p-4 pb-3">
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="sidebarBrandBadge" class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-[0.7rem] font-extrabold text-primary-foreground">
+            ERP
+          </span>
+          <div class="min-w-0">
+            <p id="sidebarBrandName" class="truncate text-sm font-extrabold leading-tight text-foreground">ERP Hub</p>
+            <p id="sidebarBrandSub" class="text-[0.65rem] text-muted-foreground">Group HQ • FY 2026-27</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleCollapseSidebar()" class="hidden rounded-md p-1 text-muted-foreground hover:bg-muted md:block" title="Collapse sidebar">
+          <i data-lucide="chevron-left" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <!-- Company Context Selector -->
+      <div class="relative" id="companyDropdownWrap">
+        <button type="button" onclick="toggleCompanyDropdown()" class="flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-left hover:bg-muted transition-colors">
+          <span class="flex min-w-0 items-center gap-2">
+            <span id="companyDot" class="h-2 w-2 shrink-0 rounded-full bg-primary"></span>
+            <span id="companyTriggerLabel" class="truncate text-xs font-bold text-foreground">ERP Hub</span>
+          </span>
+          <i data-lucide="chevrons-up-down" class="h-4 w-4 shrink-0 text-muted-foreground"></i>
+        </button>
+        <div id="companyDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 z-50 rounded-xl border border-border bg-card p-1 shadow-lg">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav id="sidebarNavContainer" class="flex-1 overflow-y-auto px-3 py-3">
+      <!-- Populated dynamically based on Global vs Company mode -->
+    </nav>
+
+    <!-- User Profile Footer -->
+    <div class="border-t border-border p-3">
+      <div class="flex items-center gap-2 rounded-lg px-1 py-1">
+        <span id="userAvatar" class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-[0.7rem] font-extrabold text-white">
+          DJ
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-xs font-bold text-foreground">Deepak Jangid</p>
+          <p class="truncate text-[0.65rem] text-muted-foreground">ERP Admin • Siona Group</p>
+        </div>
+        <button type="button" onclick="resetDemoData()" title="Reset Demo Data" class="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-rose-600">
+          <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT SHELL -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- TOP NAVBAR (Exact erp-siona Navbar.jsx Layout & Colors) -->
+    <header class="sticky top-0 z-30 border-b border-border bg-card">
+      <div class="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-6">
+        <div class="flex min-w-0 items-center gap-2">
+          <button type="button" onclick="openMobileSidebar()" class="rounded-md p-1.5 text-muted-foreground hover:bg-muted md:hidden" aria-label="Open navigation">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+          <button id="expandSidebarBtn" type="button" onclick="toggleCollapseSidebar()" class="hidden items-center gap-1 rounded-lg border border-border px-2 py-1 text-[0.72rem] font-bold text-slate-600 hover:bg-muted">
+            <i data-lucide="chevron-right" class="h-4 w-4"></i> Expand Sidebar
+          </button>
+
+          <!-- Search Input -->
+          <div class="flex w-[190px] items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 transition-colors focus-within:border-primary focus-within:bg-card sm:w-[280px] md:w-[360px]">
+            <i data-lucide="search" class="h-4 w-4 shrink-0 text-muted-foreground"></i>
+            <input id="globalSearchInput" oninput="handleGlobalSearch(this.value)" placeholder="Search orders, PRD codes, QR bags, machines..." class="min-w-0 flex-1 bg-transparent text-[0.8rem] text-foreground outline-none placeholder:text-muted-foreground" />
+            <button id="clearGlobalSearchBtn" type="button" onclick="clearGlobalSearch()" class="hidden shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground">
+              <i data-lucide="x" class="h-3.5 w-3.5"></i>
+            </button>
+            <kbd class="hidden shrink-0 font-mono text-[0.65rem] text-muted-foreground sm:block">↵</kbd>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Live IST Clock -->
+          <span id="istClockBadge" class="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-[0.68rem] font-bold text-emerald-700 lg:inline-flex">
+            <i data-lucide="clock" class="h-3 w-3"></i>
+            <span id="istClockText">--</span>
+          </span>
+
+          <!-- Active Company Pill -->
+          <span class="flex select-none items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[0.7rem] font-bold text-indigo-700">
+            <i data-lucide="building-2" class="h-3.5 w-3.5"></i>
+            <span id="navbarCompanyLabel" class="max-w-[120px] truncate sm:max-w-none">All Companies</span>
+          </span>
+
+          <!-- Notifications Bell -->
+          <div class="relative">
+            <button type="button" onclick="toggleNotifPopover()" class="relative rounded-md p-2 text-muted-foreground hover:bg-muted" title="Notifications">
+              <i data-lucide="bell" class="h-5 w-5"></i>
+              <span id="notifBadgeCount" class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[0.6rem] font-bold text-white">3</span>
+            </button>
+            <div id="notifPopover" class="hidden absolute right-0 mt-2 w-[340px] rounded-xl border border-border bg-card shadow-xl z-50 overflow-hidden">
+              <div class="flex items-center justify-between border-b border-border bg-background px-3 py-2.5">
+                <div class="flex items-center gap-2">
+                  <p class="text-xs font-extrabold text-foreground">Live Floor Alerts</p>
+                  <span class="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[0.6rem] font-bold text-indigo-700">3 active</span>
+                </div>
+                <button type="button" onclick="toggleNotifPopover()" class="text-[0.65rem] font-bold text-primary">Close</button>
+              </div>
+              <div id="notifList" class="max-h-[300px] overflow-y-auto divide-y divide-border/60"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- DYNAMIC PAGE VIEWPORT -->
+    <main id="mainViewport" class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto animate-fade-in">
+      <!-- Rendered dynamically -->
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <!-- 1. Siona 9-Step Floor Update Modal -->
+  <div id="floorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="my-auto w-full max-w-4xl rounded-xl border border-border bg-card shadow-2xl overflow-hidden animate-fade-in">
+      <div class="flex items-center justify-between border-b border-border bg-background px-5 py-3.5">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="fmOrderBadge" class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[0.7rem] font-bold text-indigo-700">ORD-1001</span>
+            <span id="fmCompanyBadge" class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold">Swati Enterprise</span>
+          </div>
+          <h3 id="fmTitle" class="mt-1 text-base font-extrabold text-foreground">Update Production Timeline</h3>
+        </div>
+        <button type="button" onclick="closeFloorModal()" class="rounded-lg p-1.5 text-muted-foreground hover:bg-muted">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="floorUpdateForm" onsubmit="saveFloorUpdate(event)" class="max-h-[82vh] overflow-y-auto p-5 space-y-5">
+        <input type="hidden" id="fmOrderId" />
+        <input type="hidden" id="fmItemIdx" />
+
+        <!-- Item Switcher inside Modal -->
+        <div id="fmItemTabs" class="flex flex-wrap gap-1.5 rounded-lg bg-background p-1.5 border border-border"></div>
+
+        <!-- STEP 1: Status & Audit -->
+        <div class="rounded-xl border border-border bg-card p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-primary">Step 1 • Order Status & Floor Audit</p>
+            <span id="fmLastUpdatedInfo" class="text-[0.68rem] text-muted-foreground"></span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Current Stage Status</label>
+              <select id="fmStatus" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none focus:border-primary">
+                <option value="Pending">Pending</option>
+                <option value="In Production">In Production</option>
+                <option value="Job Work">Job Work (Outsourcing)</option>
+                <option value="QC Pending">QC Pending</option>
+                <option value="QC Approved">QC Approved</option>
+                <option value="In Transit">In Transit (Out to Company)</option>
+                <option value="Delivered">Delivered</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Updated By (Supervisor / Operator) *</label>
+              <input id="fmUpdatedBy" required placeholder="e.g. Ramesh / Deepak" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none focus:border-primary" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Floor Remark</label>
+              <input id="fmRemark" placeholder="Shift note or status remark..." class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none focus:border-primary" />
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Raw Material Powder (25kg Bag QR Scan + Quality 1/2/3 + Per 10kg Yield) -->
+        <div class="rounded-xl border border-border bg-card p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-purple-700">Step 2 • Raw Material Powder (25 kg = 1 Bag • QR Scan)</p>
+              <p class="text-[0.68rem] text-muted-foreground">Scan open/sealed 25 kg bag QR or enter kg consumed across Quality 1, 2, 3</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="fmBagSelect" class="rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1.5 text-[0.72rem] font-bold text-purple-800 outline-none">
+                <option value="">-- Select 25kg Bag QR --</option>
+              </select>
+              <input id="fmBagUseKg" type="number" step="0.1" min="0.1" max="25" placeholder="Kg" class="w-20 rounded-lg border border-border bg-background px-2 py-1.5 text-xs font-bold outline-none" />
+              <button type="button" onclick="scanConsumeBagInModal()" class="rounded-lg bg-purple-600 px-3 py-1.5 text-[0.72rem] font-bold text-white hover:bg-purple-700">
+                Scan & Issue
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Quality 1 Powder (kg)</label>
+              <input id="fmQ1" type="number" step="0.01" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none focus:border-primary" />
+              <span id="fmQ1Bags" class="mt-0.5 block text-[0.65rem] text-muted-foreground">0.00 Bags</span>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Quality 2 Powder (kg)</label>
+              <input id="fmQ2" type="number" step="0.01" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none focus:border-primary" />
+              <span id="fmQ2Bags" class="mt-0.5 block text-[0.65rem] text-muted-foreground">0.00 Bags</span>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Quality 3 Powder (kg)</label>
+              <input id="fmQ3" type="number" step="0.01" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none focus:border-primary" />
+              <span id="fmQ3Bags" class="mt-0.5 block text-[0.65rem] text-muted-foreground">0.00 Bags</span>
+            </div>
+            <div class="rounded-lg border border-indigo-200 bg-indigo-50/70 p-2.5 flex flex-col justify-center">
+              <span class="text-[0.65rem] font-bold uppercase text-indigo-700">Total Output Powder</span>
+              <span id="fmTotalPowder" class="text-base font-extrabold text-indigo-900">0.00 kg</span>
+              <span id="fmTotalBags" class="text-[0.65rem] font-semibold text-indigo-700">0.00 Bags (25kg/bag)</span>
+            </div>
+          </div>
+
+          <!-- Per 10 kg Yield & Last 5 Production Comparison -->
+          <div class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[0.68rem] font-extrabold uppercase text-emerald-800">Auto Yield Calculation (Per 10 kg Powder Basis)</p>
+                <p id="fmYieldSummary" class="text-xs font-bold text-emerald-950 mt-0.5">Actual Per 10 kg: 0.00 kg usable (0 pcs) • Yield: 0%</p>
+              </div>
+              <span id="fmYieldVariance" class="rounded-full border border-emerald-300 bg-white px-2.5 py-1 text-[0.68rem] font-bold text-emerald-700">
+                First Run Baseline
+              </span>
+            </div>
+            <div id="fmLast5History" class="mt-2.5 border-t border-emerald-200/80 pt-2"></div>
+          </div>
+        </div>
+
+        <!-- STEP 3 & 4: Machine Allocation, Operator & Shots/KVT -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div class="rounded-xl border border-border bg-card p-4">
+            <p class="mb-3 text-xs font-extrabold uppercase tracking-wider text-amber-700">Step 3 • Machine & Aaj Ka Operator</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Select Machine</label>
+                <select id="fmMachine" onchange="onModalMachineSelect()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none focus:border-primary"></select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Aaj Ka Operator Name</label>
+                <input id="fmOperator" placeholder="Operator on duty..." class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none focus:border-primary" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-border bg-card p-4">
+            <p class="mb-3 text-xs font-extrabold uppercase tracking-wider text-teal-700">Step 4 • Shots & Mould Cavity (KVT)</p>
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div>
+                <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Total Shots</label>
+                <input id="fmShots" type="number" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-bold outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Per Shot (g)</label>
+                <input id="fmShotWeight" type="number" step="0.1" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-bold outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Mould KVT</label>
+                <input id="fmMouldKvt" type="number" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-bold outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Actual KVT</label>
+                <input id="fmActualKvt" type="number" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-bold outline-none" />
+              </div>
+            </div>
+            <p id="fmShotCalcInfo" class="mt-2 text-[0.68rem] font-semibold text-teal-800">Gross Shot Wt: 0.00 kg • Est. Output: 0 pcs</p>
+          </div>
+        </div>
+
+        <!-- STEP 5 & 6: Outsourcing (Job Work) Issue & Return -->
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="mb-3 text-xs font-extrabold uppercase tracking-wider text-orange-700">Step 5 & 6 • Job Work (Outsourcing Issue & Return Weights)</p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Sent to Job Work?</label>
+              <select id="fmOutsourced" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none">
+                <option value="No">No (In-House Complete)</option>
+                <option value="Yes">Yes (Sent to Vendor)</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Vendor / Karigar Name</label>
+              <input id="fmVendor" placeholder="e.g. Mahalaxmi Plating" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Return Usable Pcs Wt (kg)</label>
+              <input id="fmReturnPcsKg" type="number" step="0.01" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Return Runner Wt (kg)</label>
+              <input id="fmReturnRunnerKg" type="number" step="0.01" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 7: Quality Check (QC Gate) -->
+        <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Step 7 • Mandatory Quality Check (QC Gate)</p>
+            <span class="rounded-full border border-rose-200 bg-white px-2 py-0.5 text-[0.65rem] font-bold text-rose-700">Locks Dispatch Until Approved</span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">QC Decision</label>
+              <select id="fmQcStatus" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none">
+                <option value="Pending">Pending Inspection</option>
+                <option value="QC Approved">QC Approved (Pass)</option>
+                <option value="Hold">On Hold / Rework</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">QC OK Weight (kg)</label>
+              <input id="fmQcOkKg" type="number" step="0.01" min="0" oninput="recalcFloorModal()" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Rejected / Regrind (kg)</label>
+              <input id="fmQcRejKg" type="number" step="0.01" min="0" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">QC Inspector</label>
+              <input id="fmQcInspector" placeholder="Inspector name" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 8 & 9: Stock in Hand & Store vs Dispatch (Auto In-Transit) -->
+        <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4">
+          <p class="mb-3 text-xs font-extrabold uppercase tracking-wider text-blue-800">Step 8 & 9 • Ready Stock, Store vs Dispatch (Auto In-Transit Towards Company)</p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Total Stock in Hand (kg/pcs)</label>
+              <input id="fmStockInHand" type="number" step="0.01" min="0" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Store in Siona Godown</label>
+              <input id="fmStoredQty" type="number" step="0.01" min="0" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Dispatch / Out Qty (Moves to In-Transit)</label>
+              <input id="fmDispatchQty" type="number" step="0.01" min="0" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none" />
+            </div>
+          </div>
+          <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Challan / LR No.</label>
+              <input id="fmChallan" placeholder="e.g. CHL-2026-88" class="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Tempo / Vehicle No.</label>
+              <input id="fmVehicle" placeholder="e.g. MH-04-AB-4512" class="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Driver Name & Contact</label>
+              <input id="fmDriver" placeholder="e.g. Raju (98201XXXXX)" class="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 border-t border-border pt-3">
+          <button type="button" onclick="closeFloorModal()" class="rounded-lg border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted">
+            Cancel
+          </button>
+          <button type="submit" class="rounded-lg bg-primary px-5 py-2 text-xs font-bold text-primary-foreground hover:bg-indigo-700 shadow-sm">
+            Save & Sync Timeline
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. QR Label Print & Bag Lifecycle Modal -->
+  <div id="qrBagModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl overflow-hidden animate-fade-in">
+      <div class="flex items-center justify-between border-b border-border bg-background px-5 py-3">
+        <h3 class="text-sm font-extrabold text-foreground">25 kg Bag QR Label & Audit Trail</h3>
+        <button type="button" onclick="closeQrBagModal()" class="rounded-lg p-1 text-muted-foreground hover:bg-muted">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div id="qrPrintArea" class="p-5 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="flex items-center justify-end gap-2 border-t border-border bg-background px-5 py-3">
+        <button type="button" onclick="window.print()" class="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted">
+          <i data-lucide="printer" class="h-3.5 w-3.5"></i> Print Citizen Label
+        </button>
+        <button type="button" onclick="closeQrBagModal()" class="rounded-lg bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Sister Company In-Transit Receiving Checklist Modal -->
+  <div id="receiveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md rounded-xl border border-border bg-card shadow-2xl overflow-hidden animate-fade-in">
+      <div class="flex items-center justify-between border-b border-border bg-background px-5 py-3">
+        <h3 class="text-sm font-extrabold text-foreground">Confirm In-Transit Receipt</h3>
+        <button type="button" onclick="closeReceiveModal()" class="rounded-lg p-1 text-muted-foreground hover:bg-muted">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form onsubmit="confirmReceiveShipment(event)" class="p-5 space-y-4">
+        <input type="hidden" id="recOrderId" />
+        <input type="hidden" id="recItemIdx" />
+        <div id="recSummaryBox" class="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900"></div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-700">Received By (Godown Storekeeper) *</label>
+          <input id="recByInput" required placeholder="Enter receiver name" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none focus:border-primary" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-700">Verified Received Qty</label>
+          <input id="recQtyInput" type="number" step="0.01" required class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none focus:border-primary" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeReceiveModal()" class="rounded-lg border border-border px-4 py-2 text-xs font-bold">Cancel</button>
+          <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700">
+            Confirm Stock In
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+  // =========================================================================
+  // 1. EXACT COMPANY THEME & WORKSPACE DEFINITIONS (FROM companyTheme.js)
+  // =========================================================================
+  const COMPANIES = [
+    { id: "All", name: "ERP Hub", altName: "Group HQ", short: "ERP", sector: "Group Consolidated", location: "Head Office" },
+    { id: "Siona Plasto", name: "Siona Plasto", altName: "Siona Plastics", short: "SP", sector: "Polymer & Packaging", location: "Vapi Plant" },
+    { id: "Sudhi Impex", name: "Sudhi Impex", altName: "Sudhi Impex", short: "SI", sector: "Import & Trading", location: "Mumbai" },
+    { id: "Swati Enterprise", name: "Swati Enterprise", altName: "Swati", short: "SE", sector: "Retail & Distribution", location: "Mumbai" },
+    { id: "Vilaano", name: "Vilaano", altName: "Vilaano Brand", short: "VL", sector: "Fashion & Jewellery", location: "Mumbai" },
+  ];
+
+  const COMPANY_BADGE = {
+    "Siona Plasto": "bg-blue-50 text-blue-700 border-blue-200",
+    "Sudhi Impex": "bg-emerald-50 text-emerald-700 border-emerald-200",
+    "Swati Enterprise": "bg-amber-50 text-amber-700 border-amber-200",
+    "Vilaano": "bg-purple-50 text-purple-700 border-purple-200",
+  };
+
+  const COMPANY_SOLID = {
+    "Siona Plasto": "bg-blue-600",
+    "Sudhi Impex": "bg-emerald-600",
+    "Swati Enterprise": "bg-amber-500",
+    "Vilaano": "bg-purple-600",
+    "All": "bg-indigo-600",
+  };
+
+  const STATUS_STYLES = {
+    "Pending": "bg-amber-50 text-amber-700 border-amber-200",
+    "In Production": "bg-blue-50 text-blue-700 border-blue-200",
+    "Job Work": "bg-orange-50 text-orange-700 border-orange-200",
+    "QC Pending": "bg-rose-50 text-rose-700 border-rose-200",
+    "QC Approved": "bg-emerald-50 text-emerald-700 border-emerald-200",
+    "In Transit": "bg-indigo-50 text-indigo-700 border-indigo-200",
+    "Delivered": "bg-emerald-50 text-emerald-700 border-emerald-200",
+    "Completed": "bg-emerald-50 text-emerald-700 border-emerald-200",
+    "Optimal": "bg-emerald-50 text-emerald-700 border-emerald-200",
+    "Low Stock": "bg-amber-50 text-amber-700 border-amber-200",
+    "Sealed": "bg-emerald-50 text-emerald-700 border-emerald-200",
+    "Partial": "bg-amber-50 text-amber-700 border-amber-200",
+    "Empty": "bg-slate-100 text-slate-600 border-slate-200",
+  };
+
+  // Core Operational Modules in Sidebar + Vilaano E-Commerce Hub
+  const OPERATIONAL_MODULES = [
+    { id: "Order", label: "Order", desc: "Client & factory production orders", icon: "clipboard-list" },
+    { id: "Ecommerce", label: "Vilaano E-Com", desc: "Amazon, Flipkart, Meesho & Web", icon: "globe" },
+    { id: "Purchase", label: "Purchase", desc: "Raw material Q1/Q2/Q3 & 25kg QR", icon: "shopping-cart" },
+    { id: "Production", label: "Production", desc: "Floor machines, powder & Vilaano", icon: "factory" },
+    { id: "Quality", label: "Quality", desc: "Mandatory QC inspection gate", icon: "shield-check" },
+    { id: "JobWork", label: "Job Work", desc: "Outsourcing issue & return weights", icon: "hammer" },
+    { id: "Inventory", label: "Inventory", desc: "Stock ledger & In-Transit handshake", icon: "package" },
+    { id: "Sales", label: "Sales (Retail)", desc: "Retail POS & B2B tax invoices", icon: "shopping-bag" },
+  ];
+
+  const PRODUCT_CATALOG = [
+    { code: "PRD-00441", name: "Golden Bead 6mm ABS", company: "Swati Enterprise", unit: "Kgs", price: 320 },
+    { code: "PRD-00442", name: "Antique Jhumka Cap", company: "Swati Enterprise", unit: "Pcs", price: 4.5 },
+    { code: "PRD-00443", name: "Pendant Base Ring", company: "Sudhi Impex", unit: "Pcs", price: 3.2 },
+    { code: "PRD-00444", name: "Pearl Drop Spacer", company: "Sudhi Impex", unit: "Kgs", price: 380 },
+    { code: "PRD-00445", name: "Designer Kundan Frame", company: "Swati Enterprise", unit: "Pcs", price: 6.0 },
+    { code: "PRD-00446", name: "Matte Claw Hair Clip 8cm", company: "Vilaano", unit: "Pcs", price: 14.0 },
+    { code: "PRD-00447", name: "Banana Hair Clip Glossy", company: "Vilaano", unit: "Pcs", price: 18.0 },
+    { code: "PRD-00448", name: "Pearl Tic-Tac Clip Pair", company: "Vilaano", unit: "Pcs", price: 11.5 },
+  ];
+
+  // =========================================================================
+  // 2. APPLICATION STATE & SEED DATA
+  // =========================================================================
+  const STORAGE_KEY = "erp_siona_unified_v2_ecom";
+
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function nowFormatted() {
+    return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).format(new Date());
+  }
+
+  function getDefaultState() {
+    const t = todayStr();
+    return {
+      selectedCompany: "All",
+      activeModule: "Dashboard",
+      productionSubTab: "Under Production",
+      searchQuery: "",
+      selectedOrderId: "ORD-1001",
+      selectedItemIdx: 0,
+      powderDateFilter: t,
+
+      // 25 kg Bags (PackUnit architecture)
+      bags: [
+        { qr: "RM-Q1-0001", quality: "Quality 1", initialKg: 25, remainingKg: 10, status: "Partial", vendor: "Reliance Polymers", date: t, logs: ["Inward 25.00 kg (Bill #401)", "Used 15.00 kg in ORD-1001 (M-01 • Ramesh)"] },
+        { qr: "RM-Q1-0002", quality: "Quality 1", initialKg: 25, remainingKg: 25, status: "Sealed", vendor: "Reliance Polymers", date: t, logs: ["Inward 25.00 kg (Bill #401)"] },
+        { qr: "RM-Q1-0003", quality: "Quality 1", initialKg: 25, remainingKg: 25, status: "Sealed", vendor: "Reliance Polymers", date: t, logs: ["Inward 25.00 kg (Bill #401)"] },
+        { qr: "RM-Q2-0001", quality: "Quality 2", initialKg: 25, remainingKg: 15, status: "Partial", vendor: "Supreme Petrochem", date: t, logs: ["Inward 25.00 kg (Bill #402)", "Used 10.00 kg in ORD-1002 (M-02 • Suresh)"] },
+        { qr: "RM-Q2-0002", quality: "Quality 2", initialKg: 25, remainingKg: 25, status: "Sealed", vendor: "Supreme Petrochem", date: t, logs: ["Inward 25.00 kg (Bill #402)"] },
+        { qr: "RM-Q3-0001", quality: "Quality 3", initialKg: 25, remainingKg: 17, status: "Partial", vendor: "In-House Regrind", date: t, logs: ["Inward 25.00 kg (Regrind Lot #12)", "Used 8.00 kg in ORD-1003 (M-05 • Vijay)"] },
+        { qr: "RM-Q3-0002", quality: "Quality 3", initialKg: 25, remainingKg: 25, status: "Sealed", vendor: "In-House Regrind", date: t, logs: ["Inward 25.00 kg (Regrind Lot #12)"] },
+      ],
+
+      // Machines (Green = Available, Orange = In Production, Red = Under Maintenance)
+      machines: [
+        { id: "M-01", name: "Injection Moulder 120T #1", status: "Orange", operator: "Ramesh Yadav", shift: "Day", activeOrder: "ORD-1001", assignedAt: "05 Dec, 09:00 AM" },
+        { id: "M-02", name: "Injection Moulder 120T #2", status: "Orange", operator: "Suresh Verma", shift: "Day", activeOrder: "ORD-1002", assignedAt: "05 Dec, 09:15 AM" },
+        { id: "M-03", name: "Injection Moulder 150T #3", status: "Green", operator: "Mahesh Pal", shift: "Day", activeOrder: "—", assignedAt: "05 Dec, 08:45 AM" },
+        { id: "M-04", name: "Auto Clip Moulder #4", status: "Red", operator: "—", shift: "Maintenance", activeOrder: "Heater Coil Service", assignedAt: "05 Dec, 10:30 AM" },
+        { id: "M-05", name: "Vilaano Hair Clip Moulder #5", status: "Orange", operator: "Vijay Sharma", shift: "Day", activeOrder: "ORD-1003", assignedAt: "05 Dec, 09:30 AM" },
+      ],
+
+      // Vilaano Auxiliary Material Stock
+      vilaanoMaterials: [
+        { name: "BOPP Packing Pouches (Vilaano Printed)", stock: 12500, unit: "Pcs", min: 3000 },
+        { name: "Stainless Steel Hair Clip Spring & Pin", stock: 18400, unit: "Sets", min: 5000 },
+        { name: "Ready - Kaam (Assembled Clips Lot)", stock: 2450, unit: "Pcs", min: 500 },
+      ],
+
+      // Historical Production Runs (for Per 10kg Yield & Last 5 Comparison)
+      yieldHistory: [
+        { orderId: "ORD-0988", date: "28 Nov 2026", company: "Swati Enterprise", code: "PRD-00441", machine: "M-01", operator: "Ramesh Yadav", powderKg: 30, usableKg: 28.2, pcs: 11280 },
+        { orderId: "ORD-0991", date: "30 Nov 2026", company: "Swati Enterprise", code: "PRD-00441", machine: "M-01", operator: "Ramesh Yadav", powderKg: 25, usableKg: 23.6, pcs: 9440 },
+        { orderId: "ORD-0994", date: "02 Dec 2026", company: "Sudhi Impex", code: "PRD-00443", machine: "M-02", operator: "Suresh Verma", powderKg: 20, usableKg: 18.8, pcs: 9400 },
+        { orderId: "ORD-0997", date: "04 Dec 2026", company: "Vilaano", code: "PRD-00446", machine: "M-05", operator: "Vijay Sharma", powderKg: 25, usableKg: 23.5, pcs: 2610 },
+      ],
+
+      // Multi-Item Production Orders
+      orders: [
+        {
+          id: "ORD-1001",
+          company: "Swati Enterprise",
+          orderDate: t,
+          targetDate: "2026-12-08",
+          notes: "Urgent festive batch for Mumbai retail",
+          items: [
+            {
+              code: "PRD-00441",
+              name: "Golden Bead 6mm ABS",
+              orderedQty: 50,
+              unit: "Kgs",
+              status: "In Production",
+              updatedBy: "Ramesh Yadav",
+              updatedAt: "05 Dec 2026, 02:15 PM",
+              q1: 20, q2: 5, q3: 0,
+              machine: "M-01",
+              operator: "Ramesh Yadav",
+              shots: 1200, shotWeight: 20, mouldKvt: 8, actualKvt: 8,
+              outsourced: "Yes", vendor: "Mahalaxmi Plating",
+              returnPcsKg: 22.5, returnRunnerKg: 1.5,
+              qcStatus: "Pending", qcOkKg: 22.0, qcRejKg: 0.5, qcInspector: "Kiran",
+              stockInHand: 22.0, storedQty: 10.0, dispatchQty: 0,
+              challan: "", vehicle: "", driver: "",
+              auditLog: [
+                { status: "Pending", by: "Swati Store", at: "05 Dec 2026, 09:00 AM", note: "Order placed" },
+                { status: "In Production", by: "Ramesh Yadav", at: "05 Dec 2026, 02:15 PM", note: "Running on M-01 with 25kg powder" },
+              ]
+            },
+            {
+              code: "PRD-00442",
+              name: "Antique Jhumka Cap",
+              orderedQty: 5000,
+              unit: "Pcs",
+              status: "Pending",
+              updatedBy: "Swati Store",
+              updatedAt: "05 Dec 2026, 09:00 AM",
+              q1: 0, q2: 0, q3: 0,
+              machine: "M-03",
+              operator: "Mahesh Pal",
+              shots: 0, shotWeight: 18, mouldKvt: 6, actualKvt: 6,
+              outsourced: "No", vendor: "",
+              returnPcsKg: 0, returnRunnerKg: 0,
+              qcStatus: "Pending", qcOkKg: 0, qcRejKg: 0, qcInspector: "",
+              stockInHand: 0, storedQty: 0, dispatchQty: 0,
+              challan: "", vehicle: "", driver: "",
+              auditLog: [
+                { status: "Pending", by: "Swati Store", at: "05 Dec 2026, 09:00 AM", note: "Queued for M-03" },
+              ]
+            }
+          ]
+        },
+        {
+          id: "ORD-1002",
+          company: "Sudhi Impex",
+          orderDate: t,
+          targetDate: "2026-12-07",
+          notes: "Export lot packing required",
+          items: [
+            {
+              code: "PRD-00443",
+              name: "Pendant Base Ring",
+              orderedQty: 8000,
+              unit: "Pcs",
+              status: "In Transit",
+              updatedBy: "Deepak Jangid",
+              updatedAt: "05 Dec 2026, 04:40 PM",
+              q1: 0, q2: 20, q3: 0,
+              machine: "M-02",
+              operator: "Suresh Verma",
+              shots: 1000, shotWeight: 19.5, mouldKvt: 8, actualKvt: 8,
+              outsourced: "No", vendor: "",
+              returnPcsKg: 18.9, returnRunnerKg: 0.6,
+              qcStatus: "QC Approved", qcOkKg: 18.9, qcRejKg: 0, qcInspector: "Kiran",
+              stockInHand: 0, storedQty: 0, dispatchQty: 8000,
+              challan: "CHL-2026-109", vehicle: "MH-04-DK-7821", driver: "Raju (9820411223)",
+              auditLog: [
+                { status: "Pending", by: "Sudhi Desk", at: "04 Dec 2026, 11:00 AM", note: "Order created" },
+                { status: "QC Approved", by: "Kiran (QC)", at: "05 Dec 2026, 03:30 PM", note: "100% QC pass" },
+                { status: "In Transit", by: "Deepak Jangid", at: "05 Dec 2026, 04:40 PM", note: "Dispatched via CHL-2026-109 towards Sudhi Impex" },
+              ]
+            }
+          ]
+        },
+        {
+          id: "ORD-1003",
+          company: "Vilaano",
+          orderDate: t,
+          targetDate: "2026-12-09",
+          notes: "Vilaano Hair Clips — BOPP & Spring Pin assembly",
+          items: [
+            {
+              code: "PRD-00446",
+              name: "Matte Claw Hair Clip 8cm",
+              orderedQty: 3000,
+              unit: "Pcs",
+              status: "QC Pending",
+              updatedBy: "Vijay Sharma",
+              updatedAt: "05 Dec 2026, 05:10 PM",
+              q1: 10, q2: 0, q3: 8,
+              machine: "M-05",
+              operator: "Vijay Sharma",
+              shots: 750, shotWeight: 24, mouldKvt: 4, actualKvt: 4,
+              outsourced: "Yes", vendor: "Vilaano Spring & Pin Unit",
+              returnPcsKg: 17.2, returnRunnerKg: 0.8,
+              qcStatus: "Pending", qcOkKg: 17.2, qcRejKg: 0, qcInspector: "",
+              stockInHand: 17.2, storedQty: 17.2, dispatchQty: 0,
+              challan: "", vehicle: "", driver: "",
+              auditLog: [
+                { status: "Pending", by: "Vilaano Brand", at: "05 Dec 2026, 10:00 AM", note: "Hair clip batch order" },
+                { status: "QC Pending", by: "Vijay Sharma", at: "05 Dec 2026, 05:10 PM", note: "Spring & pin fitting done, sent to QC" },
+              ]
+            }
+          ]
+        }
+      ],
+
+      // Vilaano E-Commerce Orders (Amazon, Flipkart, Meesho, Vilaano.in)
+      ecomFilterChannel: "All",
+      ecommerceOrders: [
+        {
+          ecomId: "AMZ-408-992104",
+          channel: "Amazon",
+          date: t,
+          customer: "Priya Nair (Bengaluru)",
+          sku: "PRD-00446",
+          itemName: "Matte Claw Hair Clip 8cm (Pack of 6)",
+          qtyPcs: 120,
+          amount: 2160,
+          payment: "Prepaid",
+          courier: "ATS Amazon Shipping",
+          awb: "ATS99281741",
+          status: "New Order",
+          updatedBy: "Amazon API Sync",
+          updatedAt: "07 Dec 2026, 09:45 AM"
+        },
+        {
+          ecomId: "FLP-OD33291044",
+          channel: "Flipkart",
+          date: t,
+          customer: "Sneha Kulkarni (Pune)",
+          sku: "PRD-00447",
+          itemName: "Banana Hair Clip Glossy (Combo 4)",
+          qtyPcs: 80,
+          amount: 1680,
+          payment: "COD",
+          courier: "Ekart Logistics",
+          awb: "EKT77412098",
+          status: "Packed (BOPP)",
+          updatedBy: "Vilaano Pack Desk",
+          updatedAt: "07 Dec 2026, 10:05 AM"
+        },
+        {
+          ecomId: "MSH-88120491",
+          channel: "Meesho",
+          date: t,
+          customer: "Anjali Verma (Jaipur)",
+          sku: "PRD-00448",
+          itemName: "Pearl Tic-Tac Clip Pair (12 Set)",
+          qtyPcs: 2800,
+          amount: 32200,
+          payment: "Prepaid",
+          courier: "Delhivery Surface",
+          awb: "DLV55109283",
+          status: "Stock Shortage -> Production",
+          linkedProdOrder: "ORD-1003",
+          updatedBy: "Deepak Jangid",
+          updatedAt: "07 Dec 2026, 10:12 AM"
+        },
+        {
+          ecomId: "VLN-WEB-1042",
+          channel: "Vilaano.in",
+          date: t,
+          customer: "Rhea Kapoor (Mumbai)",
+          sku: "PRD-00446",
+          itemName: "Matte Claw Hair Clip 8cm (Pack of 6)",
+          qtyPcs: 36,
+          amount: 720,
+          payment: "UPI Prepaid",
+          courier: "Shiprocket / BlueDart",
+          awb: "BD88219044",
+          status: "Manifested / Out",
+          updatedBy: "Vilaano Dispatch",
+          updatedAt: "06 Dec 2026, 06:20 PM"
+        }
+      ],
+
+      // Retail Sales Invoices
+      retailSales: [
+        { inv: "INV-SWA-001", company: "Swati Enterprise", customer: "Ratan Jewellers, Zaveri Bazar", item: "PRD-00441 Golden Bead 6mm ABS", qty: 15, rate: 320, total: 4944, date: t },
+        { inv: "INV-VLN-001", company: "Vilaano", customer: "Glamour Accessories, Bandra", item: "PRD-00446 Matte Claw Hair Clip 8cm", qty: 200, rate: 14, total: 2884, date: t },
+      ]
+    };
+  }
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return getDefaultState();
+  }
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  function resetDemoData() {
+    if (!confirm("Reset all demo data back to initial factory state?")) return;
+    state = getDefaultState();
+    saveState();
+    renderApp();
+  }
+
+  // =========================================================================
+  // 3. HELPER FUNCTIONS
+  // =========================================================================
+  function companyBadgeClass(name) {
+    return COMPANY_BADGE[name] || "bg-indigo-50 text-indigo-700 border-indigo-200";
+  }
+  function companySolidClass(name) {
+    return COMPANY_SOLID[name] || "bg-indigo-600";
+  }
+  function statusBadgeClass(st) {
+    return STATUS_STYLES[st] || "bg-slate-100 text-slate-600 border-slate-200";
+  }
+  function formatINR(n) {
+    return "₹" + Number(n || 0).toLocaleString("en-IN");
+  }
+  function getOrderRollupStatus(order) {
+    const statuses = order.items.map(i => i.status);
+    if (statuses.every(s => s === "Delivered")) return "Delivered";
+    if (statuses.some(s => s === "In Transit")) return "In Transit";
+    if (statuses.some(s => s === "In Production" || s === "Job Work" || s === "QC Pending" || s === "QC Approved")) return "In Production";
+    return "Pending";
+  }
+
+  // =========================================================================
+  // 4. SIDEBAR & NAVBAR NAVIGATION
+  // =========================================================================
+  let sidebarCollapsed = false;
+
+  function toggleCollapseSidebar() {
+    sidebarCollapsed = !sidebarCollapsed;
+    const sb = document.getElementById("appSidebar");
+    const expBtn = document.getElementById("expandSidebarBtn");
+    if (sidebarCollapsed) {
+      sb.classList.add("md:hidden");
+      expBtn.classList.remove("hidden");
+      expBtn.classList.add("md:flex");
+    } else {
+      sb.classList.remove("md:hidden");
+      expBtn.classList.add("hidden");
+      expBtn.classList.remove("md:flex");
+    }
+  }
+  function openMobileSidebar() {
+    document.getElementById("appSidebar").classList.remove("-translate-x-full");
+    document.getElementById("mobileOverlay").classList.remove("hidden");
+  }
+  function closeMobileSidebar() {
+    document.getElementById("appSidebar").classList.add("-translate-x-full");
+    document.getElementById("mobileOverlay").classList.add("hidden");
+  }
+  function toggleCompanyDropdown() {
+    document.getElementById("companyDropdownMenu").classList.toggle("hidden");
+  }
+  function toggleNotifPopover() {
+    document.getElementById("notifPopover").classList.toggle("hidden");
+  }
+
+  function selectCompany(compId) {
+    state.selectedCompany = compId;
+    if (compId !== "All" && state.activeModule === "Dashboard") {
+      state.activeModule = "Order";
+    }
+    saveState();
+    document.getElementById("companyDropdownMenu").classList.add("hidden");
+    closeMobileSidebar();
+    renderApp();
+  }
+
+  function selectModule(modId) {
+    state.activeModule = modId;
+    saveState();
+    closeMobileSidebar();
+    renderApp();
+  }
+
+  function handleGlobalSearch(val) {
+    state.searchQuery = val.trim().toLowerCase();
+    const clr = document.getElementById("clearGlobalSearchBtn");
+    if (state.searchQuery) clr.classList.remove("hidden");
+    else clr.classList.add("hidden");
+    renderViewport();
+  }
+  function clearGlobalSearch() {
+    document.getElementById("globalSearchInput").value = "";
+    handleGlobalSearch("");
+  }
+
+  function renderSidebarAndNavbar() {
+    const isGlobal = state.selectedCompany === "All";
+    const curComp = COMPANIES.find(c => c.id === state.selectedCompany) || COMPANIES[0];
+
+    // Sidebar brand header
+    const badge = document.getElementById("sidebarBrandBadge");
+    badge.textContent = isGlobal ? "ERP" : curComp.short;
+    badge.className = `flex h-8 w-8 items-center justify-center rounded-lg text-[0.7rem] font-extrabold text-white ${companySolidClass(curComp.id)}`;
+    document.getElementById("sidebarBrandName").textContent = isGlobal ? "ERP Hub" : curComp.name;
+    document.getElementById("sidebarBrandSub").textContent = isGlobal ? "Group HQ • FY 2026-27" : `${curComp.location} • FY 2026-27`;
+
+    // Company switcher trigger
+    document.getElementById("companyDot").className = `h-2 w-2 shrink-0 rounded-full ${isGlobal ? "bg-primary" : "bg-emerald-500"}`;
+    document.getElementById("companyTriggerLabel").textContent = curComp.name;
+    document.getElementById("navbarCompanyLabel").textContent = isGlobal ? "All Companies" : curComp.name;
+
+    // Dropdown menu items
+    document.getElementById("companyDropdownMenu").innerHTML = COMPANIES.map(c => `
+      <button type="button" onclick="selectCompany('${c.id}')" class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-muted">
+        <span>
+          <span class="block text-xs font-bold text-foreground">${c.name}</span>
+          <span class="block text-[0.65rem] text-muted-foreground">${c.sector}</span>
+        </span>
+        ${state.selectedCompany === c.id ? '<i data-lucide="check" class="h-4 w-4 text-primary"></i>' : ''}
+      </button>
+    `).join("");
+
+    // Sidebar Nav Items
+    const inTransitCount = state.orders.reduce((acc, o) => acc + o.items.filter(i => i.status === "In Transit").length, 0);
+    const qcPendingCount = state.orders.reduce((acc, o) => acc + o.items.filter(i => i.status === "QC Pending" || i.qcStatus === "Pending").length, 0);
+
+    let navHtml = "";
+    if (isGlobal) {
+      navHtml += `
+        <div class="mb-3">
+          <button type="button" onclick="selectModule('Dashboard')" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-colors ${state.activeModule === 'Dashboard' ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'}">
+            <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0 ${state.activeModule === 'Dashboard' ? 'text-primary-foreground' : 'text-muted-foreground'}"></i>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-[0.8rem] font-semibold">Dashboard</span>
+              <span class="block truncate text-[0.65rem] ${state.activeModule === 'Dashboard' ? 'text-primary-foreground/70' : 'text-muted-foreground'}">Group executive overview</span>
+            </span>
+          </button>
+        </div>
+      `;
+    } else {
+      navHtml += `
+        <div class="mb-3 space-y-1.5">
+          <button type="button" onclick="selectCompany('All'); selectModule('Dashboard');" class="flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-[0.75rem] font-bold text-foreground hover:bg-muted">
+            <span class="flex items-center gap-2"><i data-lucide="layout-grid" class="h-4 w-4 text-primary"></i> Group ERP Hub</span>
+            <span class="text-[0.65rem] text-muted-foreground">Overview</span>
+          </button>
+        </div>
+      `;
+    }
+
+    navHtml += `<p class="px-2 mb-1.5 text-[0.6rem] font-bold uppercase tracking-wider text-muted-foreground">Core Operations</p><ul class="space-y-1">`;
+    OPERATIONAL_MODULES.forEach(mod => {
+      const active = state.activeModule === mod.id;
+      let badgePill = "";
+      if (mod.id === "Order") {
+        badgePill = `<span class="rounded-full px-1.5 py-0.5 text-[0.62rem] font-extrabold ${active ? 'bg-white/20 text-white' : 'bg-muted text-slate-600'}">${state.orders.length}</span>`;
+      } else if (mod.id === "Quality" && qcPendingCount > 0) {
+        badgePill = `<span class="rounded-full px-1.5 py-0.5 text-[0.62rem] font-extrabold ${active ? 'bg-white/20 text-white' : 'bg-rose-50 text-rose-700'}">${qcPendingCount}</span>`;
+      } else if (mod.id === "Ecommerce") {
+        const ecomNew = (state.ecommerceOrders || []).filter(e => e.status !== "Manifested / Out" && e.status !== "Delivered").length;
+        if (ecomNew > 0) {
+          badgePill = `<span class="rounded-full px-1.5 py-0.5 text-[0.62rem] font-extrabold ${active ? 'bg-white/20 text-white' : 'bg-purple-50 text-purple-700'}">${ecomNew}</span>`;
+        }
+      } else if (mod.id === "Inventory" && inTransitCount > 0) {
+        badgePill = `<span class="rounded-full px-1.5 py-0.5 text-[0.62rem] font-extrabold ${active ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-700'}">${inTransitCount} Transit</span>`;
+      }
+
+      navHtml += `
+        <li>
+          <button type="button" onclick="selectModule('${mod.id}')" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-colors ${active ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'}">
+            <i data-lucide="${mod.icon}" class="h-4 w-4 shrink-0 ${active ? 'text-primary-foreground' : 'text-muted-foreground'}"></i>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-[0.8rem] font-semibold">${mod.label}</span>
+              <span class="block truncate text-[0.63rem] ${active ? 'text-primary-foreground/75' : 'text-muted-foreground'}">${mod.desc}</span>
+            </span>
+            ${badgePill}
+          </button>
+        </li>
+      `;
+    });
+    navHtml += `</ul>`;
+    document.getElementById("sidebarNavContainer").innerHTML = navHtml;
+
+    // Notifications list
+    const notifs = [
+      { comp: "Sudhi Impex", badge: "In Transit", msg: "ORD-1002 (8,000 Pcs) dispatched via CHL-2026-109 towards Sudhi Impex." },
+      { comp: "Vilaano", badge: "QC Pending", msg: "ORD-1003 Hair Clips completed spring & pin fitting, awaiting QC gate." },
+      { comp: "Siona Plasto", badge: "Partial Bag", msg: "Bag RM-Q1-0001 has 10.00 kg left (use before opening sealed bag)." },
+    ];
+    document.getElementById("notifList").innerHTML = notifs.map(n => `
+      <div class="px-3 py-2.5 hover:bg-muted">
+        <div class="flex items-center justify-between">
+          <span class="text-[0.68rem] font-extrabold text-foreground">${n.comp}</span>
+          <span class="rounded-full border px-1.5 py-0.5 text-[0.58rem] font-bold ${statusBadgeClass(n.badge)}">${n.badge}</span>
+        </div>
+        <p class="mt-0.5 text-[0.7rem] text-slate-600">${n.msg}</p>
+      </div>
+    `).join("");
+  }
+
+  // =========================================================================
+  // 5. MODULE VIEWS
+  // =========================================================================
+  function renderViewport() {
+    const vp = document.getElementById("mainViewport");
+    const mod = state.activeModule;
+    if (mod === "Dashboard") vp.innerHTML = renderDashboardView();
+    else if (mod === "Order") vp.innerHTML = renderOrderView();
+    else if (mod === "Ecommerce") vp.innerHTML = renderEcommerceView();
+    else if (mod === "Purchase") vp.innerHTML = renderPurchaseView();
+    else if (mod === "Production") vp.innerHTML = renderProductionView();
+    else if (mod === "Quality") vp.innerHTML = renderQualityView();
+    else if (mod === "JobWork") vp.innerHTML = renderJobWorkView();
+    else if (mod === "Inventory") vp.innerHTML = renderInventoryView();
+    else if (mod === "Sales") vp.innerHTML = renderSalesView();
+    lucide.createIcons();
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 0: EXECUTIVE DASHBOARD (Exact index.jsx KPI & Subsidiary Cards)
+  // -------------------------------------------------------------------------
+  function renderDashboardView() {
+    const totalPowderKg = state.bags.reduce((s, b) => s + Number(b.remainingKg || 0), 0);
+    const activeOrders = state.orders.filter(o => getOrderRollupStatus(o) !== "Delivered").length;
+    const inTransitItems = state.orders.reduce((s, o) => s + o.items.filter(i => i.status === "In Transit").length, 0);
+    const salesTotal = state.retailSales.reduce((s, r) => s + Number(r.total || 0), 0);
+
+    const subs = COMPANIES.filter(c => c.id !== "All");
+    return `
+      <div class="space-y-6">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div onclick="selectModule('Order')" class="cursor-pointer rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-muted-foreground">Active Production Orders</p>
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="clipboard-list" class="h-4 w-4"></i></span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-foreground">${activeOrders}</p>
+            <p class="mt-0.5 text-[0.7rem] text-muted-foreground">Swati, Sudhi & Vilaano orders to Siona</p>
+          </div>
+
+          <div onclick="selectModule('Purchase')" class="cursor-pointer rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-muted-foreground">Raw Powder Stock (25kg Bags)</p>
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><i data-lucide="qr-code" class="h-4 w-4"></i></span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-foreground">${totalPowderKg.toFixed(1)} kg</p>
+            <p class="mt-0.5 text-[0.7rem] text-muted-foreground">${(totalPowderKg / 25).toFixed(2)} Bags across Q1, Q2 & Q3</p>
+          </div>
+
+          <div onclick="selectModule('Inventory')" class="cursor-pointer rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-muted-foreground">In-Transit Towards Companies</p>
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600"><i data-lucide="truck" class="h-4 w-4"></i></span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-foreground">${inTransitItems} Challans</p>
+            <p class="mt-0.5 text-[0.7rem] text-muted-foreground">Awaiting sister company store receipt</p>
+          </div>
+
+          <div onclick="selectModule('Sales')" class="cursor-pointer rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-muted-foreground">Retail & B2B Sales</p>
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="indian-rupee" class="h-4 w-4"></i></span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-foreground">${formatINR(salesTotal)}</p>
+            <p class="mt-0.5 text-[0.7rem] text-muted-foreground">Consolidated branch invoices</p>
+          </div>
+        </div>
+
+        <section>
+          <h2 class="text-base font-bold text-foreground">Subsidiary Operating Entities</h2>
+          <p class="mb-3 text-xs text-muted-foreground">Switch directly to individual company workspaces and production floor</p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            ${subs.map(comp => {
+              const compOrders = comp.id === "Siona Plasto"
+                ? state.orders.length
+                : state.orders.filter(o => o.company === comp.id).length;
+              const transitForComp = state.orders.reduce((s, o) => s + o.items.filter(i => (comp.id === "Siona Plasto" || o.company === comp.id) && i.status === "In Transit").length, 0);
+              return `
+                <div class="flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="text-sm font-bold text-foreground">${comp.name}</p>
+                      <span class="rounded-full border px-1.5 py-0.5 text-[0.6rem] font-bold ${companyBadgeClass(comp.id)}">${comp.short}</span>
+                    </div>
+                    <p class="mt-0.5 text-[0.7rem] text-muted-foreground">${comp.sector} • ${comp.location}</p>
+                    <div class="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-background p-2.5">
+                      <div>
+                        <p class="text-[0.6rem] font-semibold uppercase text-muted-foreground">Orders</p>
+                        <p class="text-xs font-bold text-foreground">${compOrders} Active</p>
+                      </div>
+                      <div>
+                        <p class="text-[0.6rem] font-semibold uppercase text-muted-foreground">In-Transit</p>
+                        <p class="text-xs font-bold text-indigo-700">${transitForComp} Shipments</p>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="selectCompany('${comp.id}')" class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:bg-indigo-700">
+                    Open ${comp.name} ERP <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+
+        <!-- Consolidated Order & Live Timeline Overview -->
+        <section class="overflow-hidden rounded-xl border border-border bg-card">
+          <div class="flex items-center justify-between border-b border-border px-4 py-3">
+            <div>
+              <p class="text-sm font-bold text-foreground">Live Inter-Company Production Pipeline</p>
+              <p class="text-[0.7rem] text-muted-foreground">Orders placed by Swati, Sudhi & Vilaano → Manufactured at Siona Plasto → In-Transit Handshake</p>
+            </div>
+            <button type="button" onclick="selectModule('Order')" class="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-primary hover:bg-accent">
+              View All Orders
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
+                <tr>
+                  <th class="px-4 py-2.5">Order ID</th>
+                  <th class="px-4 py-2.5">Ordering Company</th>
+                  <th class="px-4 py-2.5">Items & Qty</th>
+                  <th class="px-4 py-2.5">Machine / Powder</th>
+                  <th class="px-4 py-2.5">Status & Audit</th>
+                  <th class="px-4 py-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${state.orders.map(o => {
+                  const first = o.items[0];
+                  const rollup = getOrderRollupStatus(o);
+                  const totalPow = o.items.reduce((s, i) => s + Number(i.q1||0) + Number(i.q2||0) + Number(i.q3||0), 0);
+                  return `
+                    <tr class="hover:bg-muted/50">
+                      <td class="px-4 py-3 font-mono font-bold text-primary">${o.id}</td>
+                      <td class="px-4 py-3"><span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span></td>
+                      <td class="px-4 py-3">
+                        <p class="font-bold text-foreground">${o.items.length} Item(s): ${first.code} — ${first.name}</p>
+                        <p class="text-[0.68rem] text-muted-foreground">Target: ${o.targetDate}</p>
+                      </td>
+                      <td class="px-4 py-3">
+                        <p class="font-semibold">${first.machine || '—'} • ${totalPow.toFixed(1)} kg</p>
+                        <p class="text-[0.68rem] text-muted-foreground">Op: ${first.operator || '—'}</p>
+                      </td>
+                      <td class="px-4 py-3">
+                        <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(rollup)}">${rollup}</span>
+                        <p class="mt-0.5 text-[0.65rem] text-muted-foreground">${first.updatedBy} • ${first.updatedAt}</p>
+                      </td>
+                      <td class="px-4 py-3 text-right">
+                        <button type="button" onclick="openFloorModal('${o.id}', 0)" class="rounded-lg bg-primary px-2.5 py-1 text-[0.7rem] font-bold text-primary-foreground hover:bg-indigo-700">
+                          Floor Update
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 1: ORDER MODULE (Multi-Item Placement + 9-Step Timeline)
+  // -------------------------------------------------------------------------
+  let draftOrderItems = [{ code: "PRD-00441", name: "Golden Bead 6mm ABS", qty: 50, unit: "Kgs" }];
+
+  function addDraftItemRow() {
+    draftOrderItems.push({ code: "", name: "", qty: 100, unit: "Pcs" });
+    renderViewport();
+  }
+  function removeDraftItemRow(idx) {
+    if (draftOrderItems.length <= 1) return;
+    draftOrderItems.splice(idx, 1);
+    renderViewport();
+  }
+  function onDraftCodeSelect(idx, val) {
+    const found = PRODUCT_CATALOG.find(p => p.code === val);
+    draftOrderItems[idx].code = val;
+    if (found) {
+      draftOrderItems[idx].name = found.name;
+      draftOrderItems[idx].unit = found.unit;
+    }
+    renderViewport();
+  }
+  function submitNewMultiOrder(e) {
+    e.preventDefault();
+    const comp = document.getElementById("newOrdCompany").value;
+    const targetDate = document.getElementById("newOrdTarget").value || todayStr();
+    const notes = document.getElementById("newOrdNotes").value;
+    const by = document.getElementById("newOrdBy").value || comp;
+    const ts = nowFormatted();
+
+    const validItems = draftOrderItems.filter(it => it.code && it.qty > 0).map(it => ({
+      code: it.code.toUpperCase(),
+      name: it.name || "Custom Moulded Item",
+      orderedQty: Number(it.qty),
+      unit: it.unit || "Pcs",
+      status: "Pending",
+      updatedBy: by,
+      updatedAt: ts,
+      q1: 0, q2: 0, q3: 0,
+      machine: "M-03", operator: "Mahesh Pal",
+      shots: 0, shotWeight: 18, mouldKvt: 8, actualKvt: 8,
+      outsourced: "No", vendor: "",
+      returnPcsKg: 0, returnRunnerKg: 0,
+      qcStatus: "Pending", qcOkKg: 0, qcRejKg: 0, qcInspector: "",
+      stockInHand: 0, storedQty: 0, dispatchQty: 0,
+      challan: "", vehicle: "", driver: "",
+      auditLog: [{ status: "Pending", by: by, at: ts, note: "Multi-item order placed to Siona Production Unit" }]
+    }));
+
+    if (validItems.length === 0) {
+      alert("Please select at least 1 valid product code & quantity.");
+      return;
+    }
+
+    const newId = "ORD-" + (1001 + state.orders.length);
+    state.orders.unshift({
+      id: newId,
+      company: comp,
+      orderDate: todayStr(),
+      targetDate,
+      notes,
+      items: validItems
+    });
+    state.selectedOrderId = newId;
+    state.selectedItemIdx = 0;
+    draftOrderItems = [{ code: "PRD-00441", name: "Golden Bead 6mm ABS", qty: 50, unit: "Kgs" }];
+    saveState();
+    renderApp();
+  }
+
+  function inspectOrderTimeline(orderId, itemIdx = 0) {
+    state.selectedOrderId = orderId;
+    state.selectedItemIdx = itemIdx;
+    saveState();
+    renderViewport();
+  }
+
+  function renderOrderView() {
+    const isClientView = ["Swati Enterprise", "Sudhi Impex", "Vilaano"].includes(state.selectedCompany);
+    const defaultClient = isClientView ? state.selectedCompany : "Swati Enterprise";
+
+    const filteredOrders = state.orders.filter(o => {
+      if (isClientView && o.company !== state.selectedCompany) return false;
+      if (state.searchQuery) {
+        const hay = `${o.id} ${o.company} ${o.items.map(i => i.code + ' ' + i.name).join(' ')}`.toLowerCase();
+        if (!hay.includes(state.searchQuery)) return false;
+      }
+      return true;
+    });
+
+    const activeOrder = filteredOrders.find(o => o.id === state.selectedOrderId) || filteredOrders[0] || state.orders[0];
+    const activeItem = activeOrder ? (activeOrder.items[state.selectedItemIdx] || activeOrder.items[0]) : null;
+
+    return `
+      <div class="space-y-6">
+        <!-- Place Multi-Item Order Form -->
+        <div class="rounded-xl border border-border bg-card p-5">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-foreground">Place Production Order to Siona Plasto</h2>
+              <p class="text-xs text-muted-foreground">Swati Enterprise, Sudhi Impex & Vilaano can add multiple items in a single order</p>
+            </div>
+            <button type="button" onclick="addDraftItemRow()" class="flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">
+              <i data-lucide="plus" class="h-3.5 w-3.5"></i> Add Another Item
+            </button>
+          </div>
+
+          <form onsubmit="submitNewMultiOrder(event)" class="space-y-4">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Ordering Brand / Company</label>
+                <select id="newOrdCompany" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none">
+                  <option value="Swati Enterprise" ${defaultClient === 'Swati Enterprise' ? 'selected' : ''}>Swati Enterprise</option>
+                  <option value="Sudhi Impex" ${defaultClient === 'Sudhi Impex' ? 'selected' : ''}>Sudhi Impex</option>
+                  <option value="Vilaano" ${defaultClient === 'Vilaano' ? 'selected' : ''}>Vilaano (Hair Clips)</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Target Delivery Date</label>
+                <input id="newOrdTarget" type="date" value="${todayStr()}" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Placed By (Name)</label>
+                <input id="newOrdBy" required placeholder="e.g. Amit / Store Desk" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Order Notes</label>
+                <input id="newOrdNotes" placeholder="Packing or colour instruction..." class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none" />
+              </div>
+            </div>
+
+            <!-- Multi-Item Rows -->
+            <div class="space-y-2 rounded-xl border border-border bg-background p-3">
+              ${draftOrderItems.map((row, idx) => `
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center">
+                  <div class="sm:col-span-4">
+                    <input list="prdCatalogList" value="${row.code}" onchange="onDraftCodeSelect(${idx}, this.value)" placeholder="Search/Type PRD-00441..." class="w-full rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs font-bold outline-none" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <input value="${row.name}" onchange="draftOrderItems[${idx}].name = this.value" placeholder="Product Description" class="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs outline-none" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <input type="number" min="1" value="${row.qty}" onchange="draftOrderItems[${idx}].qty = this.value" placeholder="Qty" class="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-bold outline-none" />
+                  </div>
+                  <div class="sm:col-span-2 flex items-center gap-1.5">
+                    <select onchange="draftOrderItems[${idx}].unit = this.value" class="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold outline-none">
+                      <option value="Kgs" ${row.unit === 'Kgs' ? 'selected' : ''}>Kgs</option>
+                      <option value="Pcs" ${row.unit === 'Pcs' ? 'selected' : ''}>Pcs</option>
+                    </select>
+                    ${draftOrderItems.length > 1 ? `
+                      <button type="button" onclick="removeDraftItemRow(${idx})" class="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join("")}
+              <datalist id="prdCatalogList">
+                ${PRODUCT_CATALOG.map(p => `<option value="${p.code}">${p.name} (${p.company})</option>`).join("")}
+              </datalist>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="rounded-lg bg-primary px-5 py-2 text-xs font-bold text-primary-foreground hover:bg-indigo-700">
+                Submit Order to Siona Production
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Orders Table + Live 9-Step Production Timeline -->
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <!-- Left: Order Book -->
+          <div class="xl:col-span-7 rounded-xl border border-border bg-card overflow-hidden">
+            <div class="border-b border-border px-4 py-3 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-foreground">Orders & Line Items (${filteredOrders.length})</h3>
+              <span class="text-[0.68rem] text-muted-foreground">Click any item to view 9-step timeline</span>
+            </div>
+            <div class="divide-y divide-border">
+              ${filteredOrders.map(o => `
+                <div class="p-4 ${activeOrder?.id === o.id ? 'bg-accent/40' : ''}">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs font-extrabold text-primary">${o.id}</span>
+                      <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span>
+                      <span class="text-[0.68rem] text-muted-foreground">Target: ${o.targetDate}</span>
+                    </div>
+                    <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(getOrderRollupStatus(o))}">${getOrderRollupStatus(o)}</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${o.items.map((it, iIdx) => `
+                      <div onclick="inspectOrderTimeline('${o.id}', ${iIdx})" class="cursor-pointer flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 hover:border-primary transition-colors ${activeOrder?.id === o.id && state.selectedItemIdx === iIdx ? 'ring-1 ring-primary' : ''}">
+                        <div>
+                          <p class="text-xs font-bold text-foreground"><span class="font-mono text-indigo-700">${it.code}</span> • ${it.name}</p>
+                          <p class="text-[0.65rem] text-muted-foreground">Qty: ${it.orderedQty} ${it.unit} • Updated by <strong>${it.updatedBy}</strong> (${it.updatedAt})</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${statusBadgeClass(it.status)}">${it.status}</span>
+                          <button type="button" onclick="event.stopPropagation(); openFloorModal('${o.id}', ${iIdx})" class="rounded-md bg-slate-900 px-2.5 py-1 text-[0.65rem] font-bold text-white hover:bg-primary">
+                            Update
+                          </button>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Right: 9-Step Live Timeline Inspector -->
+          <div class="xl:col-span-5 rounded-xl border border-border bg-card p-5">
+            ${activeItem ? renderTimelineCard(activeOrder, activeItem) : '<p class="text-xs text-muted-foreground">Select an order item to inspect timeline.</p>'}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTimelineCard(order, item) {
+    const totPow = Number(item.q1||0) + Number(item.q2||0) + Number(item.q3||0);
+    const per10Kg = totPow > 0 ? ((Number(item.returnPcsKg||0) / totPow) * 10).toFixed(2) : "0.00";
+    return `
+      <div class="space-y-4">
+        <div class="flex items-start justify-between gap-2 border-b border-border pb-3">
+          <div>
+            <span class="font-mono text-xs font-extrabold text-primary">${order.id} • ${item.code}</span>
+            <h3 class="text-sm font-extrabold text-foreground">${item.name}</h3>
+            <p class="text-[0.68rem] text-muted-foreground">${order.company} • Ordered: ${item.orderedQty} ${item.unit}</p>
+          </div>
+          <button type="button" onclick="openFloorModal('${order.id}', ${state.selectedItemIdx})" class="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:bg-indigo-700">
+            Update Steps
+          </button>
+        </div>
+
+        <ol class="relative border-l-2 border-indigo-200 ml-2.5 space-y-3.5 text-xs">
+          <li class="ml-4">
+            <span class="absolute -left-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary"></span>
+            <p class="font-bold text-foreground">1. Status: <span class="text-primary">${item.status}</span></p>
+            <p class="text-[0.68rem] text-muted-foreground">By <strong>${item.updatedBy}</strong> at ${item.updatedAt}</p>
+          </li>
+          <li class="ml-4">
+            <span class="absolute -left-2 flex h-3.5 w-3.5 rounded-full bg-purple-600"></span>
+            <p class="font-bold text-foreground">2. Powder Issued: ${totPow.toFixed(2)} kg (${(totPow/25).toFixed(2)} Bags)</p>
+            <p class="text-[0.68rem] text-muted-foreground">Q1: ${item.q1}kg • Q2: ${item.q2}kg • Q3: ${item.q3}kg | Per 10kg Yield: <strong>${per10Kg} kg</strong></p>
+          </li>
+          <li class="ml-4">
+            <span class="absolute -left-2 flex h-3.5 w-3.5 rounded-full bg-amber-500"></span>
+            <p class="font-bold text-foreground">3. Machine: ${item.machine || 'Unassigned'}</p>
+            <p class="text-[0.68rem] text-muted-foreground">Aaj Ka Operator: <strong>${item.operator || '—'}</strong></p>
+          </li>
+          <li class="ml-4">
+            <span class="absolute -left-2 flex h-3.5 w-3.5 rounded-full bg-teal-600"></span>
+            <p class="font-bold text-foreground">4. Shots & Cavity: ${item.shots} Shots @ ${item.shotWeight}g</p>
+            <p class="text-[0.68rem] text-muted-foreground">Mould KVT: ${item.mouldKvt} • Actual KVT: ${item.actualKvt}</p>
+          </li>
+          <li class="ml-4">
+            <span class="absolute -left-2 flex h-3.5 w-3.5 rounded-full bg-orange-500"></span>
+            <p class="font-bold text-foreground">5 & 6. Outsourcing: ${item.outsourced} ${item.vendor ? '(' + item.vendor + ')' : ''}</p>
+            <p class="text-[0.68rem] text-muted-foreground">Return Pcs Wt: <strong>${item.returnPcsKg} kg</strong> • Runner Wt: <strong>${item.returnRunnerKg} kg</strong></p>
+          </li>
+          <li class="ml-4">
+            <span class="absolute -left-2 flex h-3.5 w-3.5 rounded-full bg-rose-600"></span>
+            <p class="font-bold text-foreground">7. Quality Check (QC): <span class="text-rose-700">${item.qcStatus}</span></p>
+            <p class="text-[0.68rem] text-muted-foreground">OK Wt: ${item.qcOkKg} kg • Rejected: ${item.qcRejKg} kg • Inspector: ${item.qcInspector || '—'}</p>
+          </li>
+          <li class="ml-4">
+            <span class="absolute -left-2 flex h-3.5 w-3.5 rounded-full bg-emerald-600"></span>
+            <p class="font-bold text-foreground">8 & 9. Stock & Dispatch: Stored ${item.storedQty} • Dispatched ${item.dispatchQty}</p>
+            <p class="text-[0.68rem] text-muted-foreground">${item.challan ? `Challan ${item.challan} • Vehicle ${item.vehicle} (${item.driver})` : 'Awaiting dispatch'}</p>
+          </li>
+        </ol>
+
+        <!-- Status Change Audit Trail -->
+        <div class="rounded-lg border border-border bg-background p-3">
+          <p class="mb-2 text-[0.68rem] font-extrabold uppercase text-muted-foreground">Status & Timestamp Audit History</p>
+          <div class="space-y-1.5">
+            ${(item.auditLog || []).map(log => `
+              <div class="text-[0.68rem] flex items-start justify-between gap-2">
+                <span><strong>${log.status}</strong> — ${log.note}</span>
+                <span class="shrink-0 text-muted-foreground">${log.by} • ${log.at}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+
+  // -------------------------------------------------------------------------
+  // VIEW 1B: VILAANO E-COMMERCE HUB (Amazon, Flipkart, Meesho, Vilaano.in)
+  // -------------------------------------------------------------------------
+  function setEcomChannelFilter(ch) {
+    state.ecomFilterChannel = ch;
+    saveState();
+    renderViewport();
+  }
+
+  function addManualEcomOrder(e) {
+    e.preventDefault();
+    const channel = document.getElementById("ecChannel").value;
+    const ecomId = document.getElementById("ecOrderId").value.trim() || `${channel.slice(0,3).toUpperCase()}-${Math.floor(100000 + Math.random()*900000)}`;
+    const customer = document.getElementById("ecCustomer").value.trim();
+    const sku = document.getElementById("ecSku").value;
+    const qtyPcs = Number(document.getElementById("ecQty").value || 1);
+    const payment = document.getElementById("ecPayment").value;
+    const courier = document.getElementById("ecCourier").value || "Shiprocket Surface";
+    const prod = PRODUCT_CATALOG.find(p => p.code === sku) || PRODUCT_CATALOG[5];
+
+    const readyKaam = state.vilaanoMaterials.find(m => m.name.includes("Ready - Kaam"));
+    const availReady = readyKaam ? readyKaam.stock : 0;
+    const isShort = qtyPcs > availReady;
+
+    state.ecommerceOrders.unshift({
+      ecomId,
+      channel,
+      date: todayStr(),
+      customer,
+      sku: prod.code,
+      itemName: prod.name,
+      qtyPcs,
+      amount: Math.round(qtyPcs * prod.price),
+      payment,
+      courier,
+      awb: "AWB" + Math.floor(10000000 + Math.random()*89999999),
+      status: isShort ? "Stock Shortage -> Production" : "New Order",
+      updatedBy: "E-Com Order Sync",
+      updatedAt: nowFormatted()
+    });
+    saveState();
+    renderApp();
+  }
+
+  function packEcomOrderWithBopp(ecomId) {
+    const eo = state.ecommerceOrders.find(x => x.ecomId === ecomId);
+    if (!eo) return;
+    const readyKaam = state.vilaanoMaterials.find(m => m.name.includes("Ready - Kaam"));
+    const bopp = state.vilaanoMaterials.find(m => m.name.includes("BOPP"));
+    if (readyKaam && readyKaam.stock < eo.qtyPcs) {
+      alert(`Insufficient Ready-Kaam stock (${readyKaam.stock} pcs available vs ${eo.qtyPcs} pcs needed). Send to Siona Production first!`);
+      return;
+    }
+    if (readyKaam) readyKaam.stock -= eo.qtyPcs;
+    if (bopp) bopp.stock = Math.max(0, bopp.stock - Math.ceil(eo.qtyPcs / 6)); // 1 BOPP pouch per pack of 6
+    eo.status = "Packed (BOPP)";
+    eo.updatedBy = "Vilaano Packing Desk";
+    eo.updatedAt = nowFormatted();
+    saveState();
+    renderApp();
+  }
+
+  function dispatchEcomCourier(ecomId) {
+    const eo = state.ecommerceOrders.find(x => x.ecomId === ecomId);
+    if (!eo) return;
+    eo.status = "Manifested / Out";
+    eo.updatedBy = "Courier Pickup Handover";
+    eo.updatedAt = nowFormatted();
+    saveState();
+    renderApp();
+  }
+
+  function sendEcomShortageToSiona(ecomId) {
+    const eo = state.ecommerceOrders.find(x => x.ecomId === ecomId);
+    if (!eo) return;
+    const readyKaam = state.vilaanoMaterials.find(m => m.name.includes("Ready - Kaam"));
+    const avail = readyKaam ? readyKaam.stock : 0;
+    const shortfall = Math.max(eo.qtyPcs - avail, eo.qtyPcs);
+    const bufferQty = Math.ceil(shortfall * 1.15); // +15% safety stock for e-commerce
+
+    const newOrdId = "ORD-" + (1001 + state.orders.length);
+    const ts = nowFormatted();
+    state.orders.unshift({
+      id: newOrdId,
+      company: "Vilaano",
+      orderDate: todayStr(),
+      targetDate: todayStr(),
+      notes: `Auto-Replenishment from E-Commerce Order ${eo.ecomId} (${eo.channel})`,
+      items: [{
+        code: eo.sku,
+        name: eo.itemName,
+        orderedQty: bufferQty,
+        unit: "Pcs",
+        status: "Pending",
+        updatedBy: "Vilaano E-Com Auto-Replenish",
+        updatedAt: ts,
+        q1: 0, q2: 0, q3: 0,
+        machine: "M-05",
+        operator: "Vijay Sharma",
+        shots: 0, shotWeight: 24, mouldKvt: 4, actualKvt: 4,
+        outsourced: "Yes", vendor: "Vilaano Spring & Pin Unit",
+        returnPcsKg: 0, returnRunnerKg: 0,
+        qcStatus: "Pending", qcOkKg: 0, qcRejKg: 0, qcInspector: "",
+        stockInHand: 0, storedQty: 0, dispatchQty: 0,
+        challan: "", vehicle: "", driver: "",
+        auditLog: [{
+          status: "Pending",
+          by: "Vilaano E-Com Desk",
+          at: ts,
+          note: `Triggered by ${eo.channel} Order #${eo.ecomId} (${eo.qtyPcs} pcs required + 15% buffer)`
+        }]
+      }]
+    });
+
+    eo.status = "In Siona Production";
+    eo.linkedProdOrder = newOrdId;
+    eo.updatedBy = "Sent to Siona Unit";
+    eo.updatedAt = ts;
+    saveState();
+    renderApp();
+    alert(`Production Order ${newOrdId} (${bufferQty} Pcs) created for Siona Plasto Unit!`);
+  }
+
+  function renderEcommerceView() {
+    const readyKaam = state.vilaanoMaterials.find(m => m.name.includes("Ready - Kaam"))?.stock || 0;
+    const boppStock = state.vilaanoMaterials.find(m => m.name.includes("BOPP"))?.stock || 0;
+    const springStock = state.vilaanoMaterials.find(m => m.name.includes("Spring & Pin"))?.stock || 0;
+
+    const channels = ["All", "Amazon", "Flipkart", "Meesho", "Vilaano.in"];
+    const list = (state.ecommerceOrders || []).filter(o => {
+      if (state.ecomFilterChannel !== "All" && o.channel !== state.ecomFilterChannel) return false;
+      if (state.searchQuery) {
+        const hay = `${o.ecomId} ${o.channel} ${o.customer} ${o.sku} ${o.itemName} ${o.awb}`.toLowerCase();
+        if (!hay.includes(state.searchQuery)) return false;
+      }
+      return true;
+    });
+
+    const channelBadge = (ch) => {
+      if (ch === "Amazon") return "bg-amber-50 text-amber-800 border-amber-200";
+      if (ch === "Flipkart") return "bg-blue-50 text-blue-700 border-blue-200";
+      if (ch === "Meesho") return "bg-pink-50 text-pink-700 border-pink-200";
+      return "bg-purple-50 text-purple-700 border-purple-200";
+    };
+
+    const ecomStatusBadge = (st) => {
+      if (st === "New Order") return "bg-blue-50 text-blue-700 border-blue-200";
+      if (st === "Packed (BOPP)") return "bg-amber-50 text-amber-700 border-amber-200";
+      if (st === "Manifested / Out") return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      if (st === "In Siona Production") return "bg-indigo-50 text-indigo-700 border-indigo-200";
+      return "bg-rose-50 text-rose-700 border-rose-200";
+    };
+
+    return `
+      <div class="space-y-6">
+        <!-- Vilaano Live E-Commerce Ready Stock & Packaging Bar -->
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div class="rounded-xl border border-purple-200 bg-card p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-muted-foreground">Ready - Kaam (Dispatchable Clips)</p>
+              <span class="rounded-full bg-purple-50 px-2 py-0.5 text-[0.65rem] font-bold text-purple-700">Vilaano Godown</span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-purple-700">${readyKaam.toLocaleString("en-IN")} <span class="text-xs font-semibold text-muted-foreground">Pcs</span></p>
+            <p class="mt-0.5 text-[0.68rem] text-muted-foreground">Instant dispatch pool for online orders</p>
+          </div>
+
+          <div class="rounded-xl border border-border bg-card p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-muted-foreground">BOPP Packing Pouches</p>
+              <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[0.65rem] font-bold text-emerald-700">Packing</span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-foreground">${boppStock.toLocaleString("en-IN")} <span class="text-xs font-semibold text-muted-foreground">Pcs</span></p>
+            <p class="mt-0.5 text-[0.68rem] text-muted-foreground">Auto-deducted when order is packed</p>
+          </div>
+
+          <div class="rounded-xl border border-border bg-card p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-muted-foreground">Spring & Pin Stock</p>
+              <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[0.65rem] font-bold text-blue-700">Assembly</span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-foreground">${springStock.toLocaleString("en-IN")} <span class="text-xs font-semibold text-muted-foreground">Sets</span></p>
+            <p class="mt-0.5 text-[0.68rem] text-muted-foreground">Ready for new Siona production batches</p>
+          </div>
+
+          <div class="rounded-xl border border-border bg-card p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-muted-foreground">Active E-Com Orders</p>
+              <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[0.65rem] font-bold text-amber-700">SLA Today</span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-foreground">${(state.ecommerceOrders || []).length}</p>
+            <p class="mt-0.5 text-[0.68rem] text-muted-foreground">Amazon • Flipkart • Meesho • Vilaano.in</p>
+          </div>
+        </div>
+
+        <!-- Import / Log E-Commerce Order Form -->
+        <div class="rounded-xl border border-border bg-card p-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-foreground">Sync / Log Vilaano E-Commerce Order</h2>
+              <p class="text-xs text-muted-foreground">Auto-checks Ready-Kaam stock: if available → Pack with BOPP & Manifest; if short → 1-Click Send to Siona Production</p>
+            </div>
+          </div>
+          <form onsubmit="addManualEcomOrder(event)" class="grid grid-cols-1 gap-3 sm:grid-cols-6 items-end">
+            <div>
+              <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Channel</label>
+              <select id="ecChannel" class="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs font-bold">
+                <option value="Amazon">Amazon</option>
+                <option value="Flipkart">Flipkart</option>
+                <option value="Meesho">Meesho</option>
+                <option value="Vilaano.in">Vilaano.in (Website)</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Channel Order ID</label>
+              <input id="ecOrderId" placeholder="Auto or AMZ-..." class="w-full rounded-lg border border-border bg-background px-2.5 py-2 font-mono text-xs" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Customer & City</label>
+              <input id="ecCustomer" required placeholder="e.g. Kavita Joshi (Delhi)" class="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Vilaano Hair Clip SKU</label>
+              <select id="ecSku" class="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs font-semibold">
+                ${PRODUCT_CATALOG.filter(p => p.company === "Vilaano").map(p => `<option value="${p.code}">${p.code} — ${p.name}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.68rem] font-bold text-slate-600">Qty (Pcs) & Mode</label>
+              <div class="flex gap-1.5">
+                <input id="ecQty" type="number" min="1" value="60" required class="w-1/2 rounded-lg border border-border bg-background px-2 py-2 text-xs font-bold" />
+                <select id="ecPayment" class="w-1/2 rounded-lg border border-border bg-background px-1.5 py-2 text-xs font-semibold">
+                  <option value="Prepaid">Prepaid</option>
+                  <option value="COD">COD</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <input type="hidden" id="ecCourier" value="Shiprocket / Delhivery" />
+              <button type="submit" class="w-full rounded-lg bg-purple-600 px-3 py-2 text-xs font-bold text-white hover:bg-purple-700">
+                + Sync E-Com Order
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- E-Commerce Orders Queue -->
+        <div class="rounded-xl border border-border bg-card overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${channels.map(ch => `
+                <button type="button" onclick="setEcomChannelFilter('${ch}')" class="rounded-lg px-3 py-1.5 text-xs font-bold ${state.ecomFilterChannel === ch ? 'bg-primary text-white' : 'bg-background text-slate-600 hover:bg-muted'}">
+                  ${ch}
+                </button>
+              `).join("")}
+            </div>
+            <span class="text-[0.68rem] text-muted-foreground">Auto-links shortage directly to Siona Plasto Production</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
+                <tr>
+                  <th class="px-4 py-2.5">Channel & Order ID</th>
+                  <th class="px-4 py-2.5">Customer & Payment</th>
+                  <th class="px-4 py-2.5">Hair Clip Item & Qty</th>
+                  <th class="px-4 py-2.5">Courier / AWB</th>
+                  <th class="px-4 py-2.5">Fulfillment Status</th>
+                  <th class="px-4 py-2.5 text-right">Workflow Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${list.map(eo => `
+                  <tr class="hover:bg-muted/50">
+                    <td class="px-4 py-3">
+                      <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${channelBadge(eo.channel)}">${eo.channel}</span>
+                      <p class="mt-1 font-mono font-bold text-foreground">${eo.ecomId}</p>
+                    </td>
+                    <td class="px-4 py-3">
+                      <p class="font-bold text-foreground">${eo.customer}</p>
+                      <p class="text-[0.68rem] text-muted-foreground">${eo.payment} • ${formatINR(eo.amount)}</p>
+                    </td>
+                    <td class="px-4 py-3">
+                      <p class="font-bold text-foreground"><span class="font-mono text-purple-700">${eo.sku}</span> • ${eo.itemName}</p>
+                      <p class="text-[0.68rem] font-semibold text-slate-700">Qty: ${eo.qtyPcs.toLocaleString("en-IN")} Pcs</p>
+                    </td>
+                    <td class="px-4 py-3">
+                      <p class="font-semibold">${eo.courier}</p>
+                      <p class="font-mono text-[0.65rem] text-muted-foreground">AWB: ${eo.awb}</p>
+                    </td>
+                    <td class="px-4 py-3">
+                      <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${ecomStatusBadge(eo.status)}">${eo.status}</span>
+                      ${eo.linkedProdOrder ? `<p class="mt-0.5 font-mono text-[0.65rem] font-bold text-indigo-700">Linked: ${eo.linkedProdOrder}</p>` : `<p class="mt-0.5 text-[0.65rem] text-muted-foreground">${eo.updatedBy} • ${eo.updatedAt}</p>`}
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-1.5">
+                      ${eo.status === "New Order" ? `
+                        <button type="button" onclick="packEcomOrderWithBopp('${eo.ecomId}')" class="rounded-lg bg-amber-500 px-3 py-1.5 text-[0.7rem] font-bold text-white hover:bg-amber-600">
+                          Pack (Deduct BOPP & Ready)
+                        </button>
+                      ` : eo.status === "Packed (BOPP)" ? `
+                        <button type="button" onclick="dispatchEcomCourier('${eo.ecomId}')" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-[0.7rem] font-bold text-white hover:bg-emerald-700">
+                          Manifest / Courier Out
+                        </button>
+                      ` : eo.status === "Stock Shortage -> Production" ? `
+                        <button type="button" onclick="sendEcomShortageToSiona('${eo.ecomId}')" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-[0.7rem] font-bold text-white hover:bg-indigo-700">
+                          Send to Siona Production
+                        </button>
+                      ` : eo.status === "In Siona Production" ? `
+                        <button type="button" onclick="selectModule('Order')" class="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[0.68rem] font-bold text-indigo-700">
+                          Track ${eo.linkedProdOrder}
+                        </button>
+                      ` : `<span class="text-[0.68rem] font-bold text-emerald-700">Dispatched ✓</span>`}
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 2: PURCHASE MODULE (25kg Bag QR Code Generation & Lifecycle)
+  // -------------------------------------------------------------------------
+  function handlePurchaseInward(e) {
+    e.preventDefault();
+    const quality = document.getElementById("purQuality").value;
+    const bagCount = Number(document.getElementById("purBagCount").value || 1);
+    const vendor = document.getElementById("purVendor").value || "Polymer Supplier";
+    const billNo = document.getElementById("purBill").value || "BILL-" + Math.floor(100 + Math.random() * 900);
+    const prefix = quality === "Quality 1" ? "RM-Q1-" : quality === "Quality 2" ? "RM-Q2-" : "RM-Q3-";
+    const existingCount = state.bags.filter(b => b.quality === quality).length;
+
+    for (let i = 1; i <= bagCount; i++) {
+      const qr = prefix + String(existingCount + i).padStart(4, "0");
+      state.bags.unshift({
+        qr,
+        quality,
+        initialKg: 25,
+        remainingKg: 25,
+        status: "Sealed",
+        vendor,
+        date: todayStr(),
+        logs: [`Inward 25.00 kg (${billNo} • ${nowFormatted()})`]
+      });
+    }
+    saveState();
+    renderViewport();
+  }
+
+  function openQrBagModal(qrCode) {
+    const bag = state.bags.find(b => b.qr === qrCode);
+    if (!bag) return;
+    const usedKg = (bag.initialKg - bag.remainingKg).toFixed(2);
+    document.getElementById("qrPrintArea").innerHTML = `
+      <div class="flex items-center justify-between rounded-xl border-2 border-dashed border-slate-300 bg-background p-4">
+        <div>
+          <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(bag.status)}">${bag.status} Bag</span>
+          <p class="mt-1 font-mono text-lg font-extrabold text-foreground">${bag.qr}</p>
+          <p class="text-xs font-bold text-primary">${bag.quality} • 25 kg Standard Bag</p>
+          <p class="mt-1 text-[0.7rem] text-muted-foreground">Remaining: <strong>${bag.remainingKg.toFixed(2)} kg</strong> | Used: ${usedKg} kg</p>
+          <p class="text-[0.65rem] text-muted-foreground">Supplier: ${bag.vendor}</p>
+        </div>
+        <div class="flex h-24 w-24 flex-col items-center justify-center rounded-lg border border-border bg-white p-2 text-center">
+          <i data-lucide="qr-code" class="h-14 w-14 text-slate-900"></i>
+          <span class="mt-1 font-mono text-[0.55rem] font-bold">${bag.qr}</span>
+        </div>
+      </div>
+      <div>
+        <p class="mb-1.5 text-xs font-extrabold text-foreground">Bag Consumption & Audit History</p>
+        <div class="space-y-1 rounded-lg border border-border bg-background p-3 text-xs">
+          ${bag.logs.map(l => `<p class="text-[0.72rem] text-slate-700">• ${l}</p>`).join("")}
+        </div>
+      </div>
+    `;
+    document.getElementById("qrBagModal").classList.remove("hidden");
+    lucide.createIcons();
+  }
+  function closeQrBagModal() {
+    document.getElementById("qrBagModal").classList.add("hidden");
+  }
+
+  function renderPurchaseView() {
+    const q1Bags = state.bags.filter(b => b.quality === "Quality 1");
+    const q2Bags = state.bags.filter(b => b.quality === "Quality 2");
+    const q3Bags = state.bags.filter(b => b.quality === "Quality 3");
+
+    return `
+      <div class="space-y-6">
+        <!-- Quality 1, 2, 3 Bag Summary Cards -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          ${[
+            { label: "Quality 1 Powder", list: q1Bags, tint: "indigo" },
+            { label: "Quality 2 Powder", list: q2Bags, tint: "emerald" },
+            { label: "Quality 3 Powder (Regrind)", list: q3Bags, tint: "amber" },
+          ].map(g => {
+            const remKg = g.list.reduce((s, b) => s + b.remainingKg, 0);
+            const sealed = g.list.filter(b => b.status === "Sealed").length;
+            const partial = g.list.filter(b => b.status === "Partial");
+            return `
+              <div class="rounded-xl border border-border bg-card p-4">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-bold text-muted-foreground">${g.label}</p>
+                  <span class="rounded-full bg-${g.tint}-50 px-2 py-0.5 text-[0.65rem] font-bold text-${g.tint}-700">25 kg / Bag</span>
+                </div>
+                <p class="mt-2 text-2xl font-extrabold text-foreground">${remKg.toFixed(2)} kg</p>
+                <p class="mt-1 text-[0.7rem] text-slate-600">
+                  <strong>${sealed} Full Sealed Bags</strong> (${sealed * 25} kg) • <strong>${partial.length} Open Partial Bag(s)</strong>
+                </p>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <!-- Inward 25kg Bags & Auto-Generate QR Codes -->
+        <div class="rounded-xl border border-border bg-card p-5">
+          <h2 class="text-sm font-extrabold text-foreground">Purchase Inward — Generate 25 kg Bag QR Codes</h2>
+          <p class="mb-4 text-xs text-muted-foreground">Each 25 kg bag gets an individual QR code (same as Inventory PackUnit) for floor scan & partial tracking</p>
+          <form onsubmit="handlePurchaseInward(event)" class="grid grid-cols-1 gap-3 sm:grid-cols-5 items-end">
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Powder Quality</label>
+              <select id="purQuality" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none">
+                <option value="Quality 1">Quality 1</option>
+                <option value="Quality 2">Quality 2</option>
+                <option value="Quality 3">Quality 3</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">No. of 25 kg Bags</label>
+              <input id="purBagCount" type="number" min="1" max="50" value="2" required class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Supplier Name</label>
+              <input id="purVendor" value="Reliance Polymers" required class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Invoice / Challan No.</label>
+              <input id="purBill" placeholder="BILL-405" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none" />
+            </div>
+            <button type="submit" class="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-indigo-700">
+              + Inward & Create QRs
+            </button>
+          </form>
+        </div>
+
+        <!-- 25 kg Bag QR Registry with Visual Fill Bars -->
+        <div class="rounded-xl border border-border bg-card overflow-hidden">
+          <div class="border-b border-border px-4 py-3 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-foreground">25 kg Bag QR Registry (${state.bags.length} Bags)</h3>
+            <span class="text-[0.68rem] text-muted-foreground">Click any bag QR to print Citizen sticker or inspect partial usage history</span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+            ${state.bags.map(bag => {
+              const pct = Math.round((bag.remainingKg / bag.initialKg) * 100);
+              const used = (bag.initialKg - bag.remainingKg).toFixed(2);
+              const barColor = bag.status === "Sealed" ? "bg-emerald-500" : bag.status === "Partial" ? "bg-amber-500" : "bg-slate-300";
+              return `
+                <div onclick="openQrBagModal('${bag.qr}')" class="cursor-pointer rounded-xl border border-border bg-background p-3.5 hover:border-primary transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs font-extrabold text-foreground">${bag.qr}</span>
+                    <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${statusBadgeClass(bag.status)}">${bag.status}</span>
+                  </div>
+                  <p class="mt-0.5 text-[0.7rem] font-semibold text-primary">${bag.quality} • ${bag.vendor}</p>
+                  <div class="mt-2.5">
+                    <div class="flex justify-between text-[0.68rem] font-bold mb-1">
+                      <span class="text-emerald-700">Left: ${bag.remainingKg.toFixed(2)} kg</span>
+                      <span class="text-slate-500">Used: ${used} kg / 25 kg</span>
+                    </div>
+                    <div class="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                      <div class="h-full ${barColor}" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 3: PRODUCTION MODULE (Siona Floor Unit Tabs)
+  // -------------------------------------------------------------------------
+  function setProductionTab(tabName) {
+    state.productionSubTab = tabName;
+    saveState();
+    renderViewport();
+  }
+
+  function updateMachineStatusAndOp(machId) {
+    const m = state.machines.find(x => x.id === machId);
+    if (!m) return;
+    m.status = document.getElementById(`mStatus_${machId}`).value;
+    m.operator = document.getElementById(`mOp_${machId}`).value;
+    m.assignedAt = nowFormatted();
+    saveState();
+    renderViewport();
+  }
+
+  function simulateFloorQrScan(e) {
+    e.preventDefault();
+    const qr = document.getElementById("scanBagQrSelect").value;
+    const ordId = document.getElementById("scanOrderSelect").value;
+    const useKg = Number(document.getElementById("scanUseKgInput").value || 0);
+    const opName = document.getElementById("scanOperatorInput").value || "Floor Operator";
+
+    const bag = state.bags.find(b => b.qr === qr);
+    const order = state.orders.find(o => o.id === ordId);
+    if (!bag || !order || useKg <= 0 || useKg > bag.remainingKg) {
+      alert("Invalid bag selection or quantity exceeds remaining bag weight!");
+      return;
+    }
+
+    bag.remainingKg = Number((bag.remainingKg - useKg).toFixed(2));
+    bag.status = bag.remainingKg <= 0 ? "Empty" : "Partial";
+    bag.logs.push(`Used ${useKg.toFixed(2)} kg in ${order.id} (${order.company} • By ${opName} • ${nowFormatted()}) • Left: ${bag.remainingKg.toFixed(2)} kg`);
+
+    const item = order.items[0];
+    if (bag.quality === "Quality 1") item.q1 = Number((Number(item.q1 || 0) + useKg).toFixed(2));
+    if (bag.quality === "Quality 2") item.q2 = Number((Number(item.q2 || 0) + useKg).toFixed(2));
+    if (bag.quality === "Quality 3") item.q3 = Number((Number(item.q3 || 0) + useKg).toFixed(2));
+    item.updatedBy = opName;
+    item.updatedAt = nowFormatted();
+    item.auditLog.push({ status: item.status, by: opName, at: nowFormatted(), note: `Scanned ${bag.qr} (${bag.quality}): +${useKg} kg issued` });
+
+    saveState();
+    renderViewport();
+  }
+
+  function renderProductionView() {
+    const tabs = [
+      "Under Production",
+      "Raw Material (Q1/Q2/Q3)",
+      "Machine & Operator",
+      "Vilaano (BOPP & Spring/Pin)"
+    ];
+
+    let bodyHtml = "";
+    if (state.productionSubTab === "Under Production") {
+      bodyHtml = `
+        <div class="rounded-xl border border-border bg-card overflow-hidden">
+          <div class="border-b border-border px-4 py-3 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-foreground">Active Floor Production Queue</h3>
+            <span class="text-xs text-muted-foreground">Siona Plasto India Pvt Ltd</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
+                <tr>
+                  <th class="px-4 py-2.5">Order & Brand</th>
+                  <th class="px-4 py-2.5">Product</th>
+                  <th class="px-4 py-2.5">Machine & Operator</th>
+                  <th class="px-4 py-2.5">Powder (25kg Bags)</th>
+                  <th class="px-4 py-2.5">Status & Timestamp</th>
+                  <th class="px-4 py-2.5 text-right">Floor Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${state.orders.flatMap(o => o.items.map((it, idx) => {
+                  const pow = Number(it.q1||0) + Number(it.q2||0) + Number(it.q3||0);
+                  return `
+                    <tr class="hover:bg-muted/50">
+                      <td class="px-4 py-3">
+                        <span class="font-mono font-bold text-primary">${o.id}</span>
+                        <div class="mt-0.5"><span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span></div>
+                      </td>
+                      <td class="px-4 py-3">
+                        <p class="font-bold text-foreground">${it.code} — ${it.name}</p>
+                        <p class="text-[0.68rem] text-muted-foreground">Order Qty: ${it.orderedQty} ${it.unit}</p>
+                      </td>
+                      <td class="px-4 py-3">
+                        <p class="font-bold text-foreground">${it.machine || '—'}</p>
+                        <p class="text-[0.68rem] text-muted-foreground">Op: ${it.operator || '—'}</p>
+                      </td>
+                      <td class="px-4 py-3">
+                        <p class="font-bold">${pow.toFixed(2)} kg (${(pow/25).toFixed(2)} Bags)</p>
+                        <p class="text-[0.65rem] text-muted-foreground">Q1:${it.q1} | Q2:${it.q2} | Q3:${it.q3}</p>
+                      </td>
+                      <td class="px-4 py-3">
+                        <span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${statusBadgeClass(it.status)}">${it.status}</span>
+                        <p class="mt-0.5 text-[0.65rem] text-muted-foreground">${it.updatedBy} • ${it.updatedAt}</p>
+                      </td>
+                      <td class="px-4 py-3 text-right">
+                        <button type="button" onclick="openFloorModal('${o.id}', ${idx})" class="rounded-lg bg-primary px-3 py-1.5 text-[0.7rem] font-bold text-primary-foreground hover:bg-indigo-700">
+                          Update 9 Steps
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                })).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    } else if (state.productionSubTab === "Raw Material (Q1/Q2/Q3)") {
+      const availableBags = state.bags.filter(b => b.remainingKg > 0);
+      const companies = ["Swati Enterprise", "Sudhi Impex", "Vilaano"];
+      bodyHtml = `
+        <div class="space-y-6">
+          <!-- Operator Floor QR Bag Scanner -->
+          <div class="rounded-xl border border-purple-200 bg-purple-50/40 p-5">
+            <h3 class="text-sm font-extrabold text-purple-900">Operator Floor 25 kg Bag QR Scanner (FIFO & Partial Bag First)</h3>
+            <p class="mb-3 text-xs text-purple-800">Scan an open Partial bag first before opening a new Sealed 25 kg bag</p>
+            <form onsubmit="simulateFloorQrScan(event)" class="grid grid-cols-1 gap-3 sm:grid-cols-5 items-end">
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-700">1. Scan / Select Bag QR</label>
+                <select id="scanBagQrSelect" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none">
+                  ${availableBags.map(b => `<option value="${b.qr}">${b.qr} (${b.quality} — ${b.remainingKg} kg left • ${b.status})</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-700">2. Target Order</label>
+                <select id="scanOrderSelect" class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none">
+                  ${state.orders.map(o => `<option value="${o.id}">${o.id} (${o.company})</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-700">3. Powder Kg to Issue</label>
+                <input id="scanUseKgInput" type="number" step="0.1" min="0.1" max="25" value="10" required class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[0.7rem] font-bold text-slate-700">4. Operator Name</label>
+                <input id="scanOperatorInput" value="Ramesh Yadav" required class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs outline-none" />
+              </div>
+              <button type="submit" class="rounded-lg bg-purple-700 px-4 py-2 text-xs font-bold text-white hover:bg-purple-800">
+                Scan & Deduct Bag
+              </button>
+            </form>
+          </div>
+
+          <!-- Din ka Total Count (Quality-Wise AND Company-Wise Daily Powder Used) -->
+          <div class="rounded-xl border border-border bg-card p-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-foreground">Din Ka Total Count — Quality-Wise & Company-Wise Powder Used</h3>
+                <p class="text-xs text-muted-foreground">Exact daily consumption across Swati Enterprise, Sudhi Impex & Vilaano (25 kg = 1 Bag)</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
+                  <tr>
+                    <th class="px-4 py-2.5">Company / Brand</th>
+                    <th class="px-4 py-2.5">Quality 1 Used</th>
+                    <th class="px-4 py-2.5">Quality 2 Used</th>
+                    <th class="px-4 py-2.5">Quality 3 Used</th>
+                    <th class="px-4 py-2.5">Total Kg Used</th>
+                    <th class="px-4 py-2.5">Equivalent Bags (25kg)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                  ${companies.map(comp => {
+                    const compItems = state.orders.filter(o => o.company === comp).flatMap(o => o.items);
+                    const q1 = compItems.reduce((s, i) => s + Number(i.q1 || 0), 0);
+                    const q2 = compItems.reduce((s, i) => s + Number(i.q2 || 0), 0);
+                    const q3 = compItems.reduce((s, i) => s + Number(i.q3 || 0), 0);
+                    const tot = q1 + q2 + q3;
+                    return `
+                      <tr>
+                        <td class="px-4 py-3"><span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(comp)}">${comp}</span></td>
+                        <td class="px-4 py-3 font-semibold">${q1.toFixed(2)} kg</td>
+                        <td class="px-4 py-3 font-semibold">${q2.toFixed(2)} kg</td>
+                        <td class="px-4 py-3 font-semibold">${q3.toFixed(2)} kg</td>
+                        <td class="px-4 py-3 font-extrabold text-primary">${tot.toFixed(2)} kg</td>
+                        <td class="px-4 py-3 font-bold text-slate-700">${(tot / 25).toFixed(2)} Bags</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (state.productionSubTab === "Machine & Operator") {
+      bodyHtml = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+            <span class="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Green = Available</span>
+            <span class="flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-orange-700"><span class="h-2.5 w-2.5 rounded-full bg-orange-500"></span> Orange = In Production</span>
+            <span class="flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-rose-700"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Red = Under Maintenance</span>
+          </div>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            ${state.machines.map(m => {
+              const cardBorder = m.status === "Green" ? "border-emerald-300 bg-emerald-50/30" : m.status === "Orange" ? "border-orange-300 bg-orange-50/40" : "border-rose-300 bg-rose-50/40";
+              const dot = m.status === "Green" ? "bg-emerald-500" : m.status === "Orange" ? "bg-orange-500" : "bg-rose-500";
+              return `
+                <div class="rounded-xl border-2 ${cardBorder} p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="h-3 w-3 rounded-full ${dot}"></span>
+                      <span class="font-mono text-sm font-extrabold text-foreground">${m.id}</span>
+                    </div>
+                    <span class="text-[0.68rem] font-bold text-muted-foreground">${m.activeOrder}</span>
+                  </div>
+                  <p class="text-xs font-bold text-slate-700">${m.name}</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="mb-1 block text-[0.65rem] font-bold text-slate-600">Machine Status</label>
+                      <select id="mStatus_${m.id}" class="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-bold">
+                        <option value="Green" ${m.status === 'Green' ? 'selected' : ''}>Green (Available)</option>
+                        <option value="Orange" ${m.status === 'Orange' ? 'selected' : ''}>Orange (Running)</option>
+                        <option value="Red" ${m.status === 'Red' ? 'selected' : ''}>Red (Maintenance)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-[0.65rem] font-bold text-slate-600">Aaj Ka Operator</label>
+                      <input id="mOp_${m.id}" value="${m.operator}" class="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold" />
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <span class="text-[0.65rem] text-muted-foreground">Updated: ${m.assignedAt}</span>
+                    <button type="button" onclick="updateMachineStatusAndOp('${m.id}')" class="rounded-lg bg-slate-900 px-3 py-1 text-[0.68rem] font-bold text-white hover:bg-primary">
+                      Save Roster
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="rounded-xl border border-purple-200 bg-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-purple-900">Vilaano Hair Clips — BOPP, Spring & Pin, Ready - Kaam</h3>
+              <p class="text-xs text-muted-foreground">Dedicated component & assembly stock for Vilaano hair clip production</p>
+            </div>
+            <span class="rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700">Vilaano Unit</span>
+          </div>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            ${state.vilaanoMaterials.map(vm => `
+              <div class="rounded-xl border border-border bg-background p-4">
+                <p class="text-xs font-bold text-foreground">${vm.name}</p>
+                <p class="mt-2 text-2xl font-extrabold text-purple-700">${vm.stock.toLocaleString("en-IN")} <span class="text-xs font-semibold text-muted-foreground">${vm.unit}</span></p>
+                <p class="mt-1 text-[0.68rem] text-emerald-700 font-semibold">Status: Optimal (Min: ${vm.min})</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="space-y-5">
+        <div class="flex flex-wrap gap-2 border-b border-border pb-3">
+          ${tabs.map(t => `
+            <button type="button" onclick="setProductionTab('${t}')" class="rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${state.productionSubTab === t ? 'bg-primary text-primary-foreground shadow-sm' : 'border border-border bg-card text-slate-600 hover:bg-muted'}">
+              ${t}
+            </button>
+          `).join("")}
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 4: QUALITY MODULE (Mandatory QC Gate)
+  // -------------------------------------------------------------------------
+  function approveQcQuick(orderId, itemIdx) {
+    const order = state.orders.find(o => o.id === orderId);
+    if (!order) return;
+    const item = order.items[itemIdx];
+    item.qcStatus = "QC Approved";
+    item.status = "QC Approved";
+    item.qcInspector = "Kiran (QC Lead)";
+    item.updatedBy = "Kiran (QC Lead)";
+    item.updatedAt = nowFormatted();
+    item.auditLog.push({ status: "QC Approved", by: "Kiran (QC Lead)", at: nowFormatted(), note: "Passed colour, burr & fitting QC gate — Unlocked for Dispatch" });
+    saveState();
+    renderApp();
+  }
+
+  function renderQualityView() {
+    const allItems = state.orders.flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
+    return `
+      <div class="space-y-5">
+        <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-rose-900">Quality Check (QC Gate) — Mandatory Before Dispatch</h2>
+            <p class="text-xs text-rose-800">Batches must pass QC inspection before moving to Ready Stock or In-Transit towards Swati, Sudhi & Vilaano</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-card overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
+              <tr>
+                <th class="px-4 py-2.5">Order & Company</th>
+                <th class="px-4 py-2.5">Item</th>
+                <th class="px-4 py-2.5">Return / Produced Wt</th>
+                <th class="px-4 py-2.5">QC Status</th>
+                <th class="px-4 py-2.5 text-right">QC Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              ${allItems.map(({ order, item, idx }) => `
+                <tr class="hover:bg-muted/50">
+                  <td class="px-4 py-3">
+                    <span class="font-mono font-bold text-primary">${order.id}</span>
+                    <span class="ml-1.5 rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(order.company)}">${order.company}</span>
+                  </td>
+                  <td class="px-4 py-3 font-bold">${item.code} — ${item.name}</td>
+                  <td class="px-4 py-3">Usable: <strong>${item.returnPcsKg} kg</strong> • Runner: ${item.returnRunnerKg} kg</td>
+                  <td class="px-4 py-3">
+                    <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(item.qcStatus)}">${item.qcStatus}</span>
+                  </td>
+                  <td class="px-4 py-3 text-right space-x-1.5">
+                    ${item.qcStatus !== "QC Approved" ? `
+                      <button type="button" onclick="approveQcQuick('${order.id}', ${idx})" class="rounded-lg bg-emerald-600 px-3 py-1 text-[0.7rem] font-bold text-white hover:bg-emerald-700">
+                        Approve QC Pass
+                      </button>
+                    ` : `<span class="text-[0.68rem] font-bold text-emerald-700">Approved by ${item.qcInspector || 'QC'}</span>`}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 5: JOB WORK MODULE (Outsourcing Issue & Return)
+  // -------------------------------------------------------------------------
+  function renderJobWorkView() {
+    const jwItems = state.orders.flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx })));
+    return `
+      <div class="rounded-xl border border-border bg-card overflow-hidden">
+        <div class="border-b border-border px-4 py-3">
+          <h2 class="text-sm font-extrabold text-foreground">Job Work & Outsourcing Ledger</h2>
+          <p class="text-xs text-muted-foreground">Track goods sent to plating/polishing/assembly vendors and verify Return Pcs Weight vs Runner Weight</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
+              <tr>
+                <th class="px-4 py-2.5">Order & Brand</th>
+                <th class="px-4 py-2.5">Item</th>
+                <th class="px-4 py-2.5">Outsourced</th>
+                <th class="px-4 py-2.5">Vendor / Karigar</th>
+                <th class="px-4 py-2.5">Return Pcs Wt</th>
+                <th class="px-4 py-2.5">Return Runner Wt</th>
+                <th class="px-4 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              ${jwItems.map(({ order, item, idx }) => `
+                <tr class="hover:bg-muted/50">
+                  <td class="px-4 py-3 font-mono font-bold text-primary">${order.id} (${order.company})</td>
+                  <td class="px-4 py-3 font-bold">${item.code} — ${item.name}</td>
+                  <td class="px-4 py-3"><span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${item.outsourced === 'Yes' ? 'bg-orange-50 text-orange-700 border-orange-200' : 'bg-slate-100 text-slate-600'}">${item.outsourced}</span></td>
+                  <td class="px-4 py-3">${item.vendor || 'In-House'}</td>
+                  <td class="px-4 py-3 font-bold text-emerald-700">${item.returnPcsKg} kg</td>
+                  <td class="px-4 py-3 font-bold text-amber-700">${item.returnRunnerKg} kg</td>
+                  <td class="px-4 py-3 text-right">
+                    <button type="button" onclick="openFloorModal('${order.id}', ${idx})" class="rounded-lg border border-border px-2.5 py-1 text-[0.7rem] font-bold hover:bg-muted">
+                      Log Return
+                    </button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 6: INVENTORY MODULE (Stock List + Auto In-Transit Handshake)
+  // -------------------------------------------------------------------------
+  function openReceiveModal(orderId, itemIdx) {
+    const order = state.orders.find(o => o.id === orderId);
+    const item = order?.items[itemIdx];
+    if (!item) return;
+    document.getElementById("recOrderId").value = orderId;
+    document.getElementById("recItemIdx").value = itemIdx;
+    document.getElementById("recQtyInput").value = item.dispatchQty;
+    document.getElementById("recSummaryBox").innerHTML = `
+      <strong>Incoming Shipment from Siona Plasto → ${order.company}</strong><br/>
+      Order: ${order.id} • Item: ${item.code} (${item.name})<br/>
+      Challan: ${item.challan || 'CHL-AUTO'} • Vehicle: ${item.vehicle || 'Tempo'} • Dispatched: ${item.dispatchQty} ${item.unit}
+    `;
+    document.getElementById("receiveModal").classList.remove("hidden");
+  }
+  function closeReceiveModal() {
+    document.getElementById("receiveModal").classList.add("hidden");
+  }
+  function confirmReceiveShipment(e) {
+    e.preventDefault();
+    const orderId = document.getElementById("recOrderId").value;
+    const itemIdx = Number(document.getElementById("recItemIdx").value);
+    const receiver = document.getElementById("recByInput").value;
+    const recQty = Number(document.getElementById("recQtyInput").value);
+
+    const order = state.orders.find(o => o.id === orderId);
+    const item = order?.items[itemIdx];
+    if (!item) return;
+
+    item.status = "Delivered";
+    item.updatedBy = `${receiver} (${order.company})`;
+    item.updatedAt = nowFormatted();
+    item.auditLog.push({
+      status: "Delivered",
+      by: receiver,
+      at: nowFormatted(),
+      note: `Confirmed received ${recQty} ${item.unit} at ${order.company} godown`
+    });
+    saveState();
+    closeReceiveModal();
+    renderApp();
+  }
+
+  function renderInventoryView() {
+    const transitList = state.orders.flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx }))).filter(x => x.item.status === "In Transit");
+    const deliveredList = state.orders.flatMap(o => o.items.map((it, idx) => ({ order: o, item: it, idx }))).filter(x => x.item.status === "Delivered");
+
+    return `
+      <div class="space-y-6">
+        <!-- In-Transit Handshake Section -->
+        <div class="rounded-xl border border-indigo-200 bg-card overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-indigo-50/60 px-4 py-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-indigo-950">🚚 In-Transit Shipments Towards Sister Companies (${transitList.length})</h2>
+              <p class="text-xs text-indigo-800">Stock stays In-Transit until Swati, Sudhi, or Vilaano storekeeper clicks "Confirm Received"</p>
+            </div>
+          </div>
+          ${transitList.length === 0 ? `<p class="p-6 text-center text-xs text-muted-foreground">No shipments currently In-Transit on road.</p>` : `
+            <div class="divide-y divide-border">
+              ${transitList.map(({ order, item, idx }) => `
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs font-extrabold text-primary">${order.id}</span>
+                      <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(order.company)}">Towards: ${order.company}</span>
+                      <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass('In Transit')}">In Transit</span>
+                    </div>
+                    <p class="mt-1 text-xs font-bold text-foreground">${item.code} — ${item.name} • Qty: ${item.dispatchQty} ${item.unit}</p>
+                    <p class="text-[0.68rem] text-muted-foreground">Challan: <strong>${item.challan || 'CHL-2026'}</strong> • Vehicle: <strong>${item.vehicle || 'MH-04'}</strong> • Driver: ${item.driver || 'Assigned'}</p>
+                  </div>
+                  <button type="button" onclick="openReceiveModal('${order.id}', ${idx})" class="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700">
+                    ✅ Confirm Received at ${order.company}
+                  </button>
+                </div>
+              `).join("")}
+            </div>
+          `}
+        </div>
+
+        <!-- Godown Stock Ledger -->
+        <div class="rounded-xl border border-border bg-card overflow-hidden">
+          <div class="border-b border-border px-4 py-3">
+            <h3 class="text-sm font-bold text-foreground">Warehouse Stock & Confirmed Receipts</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
+                <tr>
+                  <th class="px-4 py-2.5">SKU / Code</th>
+                  <th class="px-4 py-2.5">Product Name</th>
+                  <th class="px-4 py-2.5">Brand</th>
+                  <th class="px-4 py-2.5">Unit</th>
+                  <th class="px-4 py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${PRODUCT_CATALOG.map(p => `
+                  <tr class="hover:bg-muted/50">
+                    <td class="px-4 py-2.5 font-mono font-bold text-primary">${p.code}</td>
+                    <td class="px-4 py-2.5 font-semibold">${p.name}</td>
+                    <td class="px-4 py-2.5"><span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(p.company)}">${p.company}</span></td>
+                    <td class="px-4 py-2.5">${p.unit}</td>
+                    <td class="px-4 py-2.5"><span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${statusBadgeClass('Optimal')}">Optimal</span></td>
+                  </tr>
+                `).join("")}
+                ${deliveredList.map(({ order, item }) => `
+                  <tr class="bg-emerald-50/30">
+                    <td class="px-4 py-2.5 font-mono font-bold text-emerald-700">${item.code}</td>
+                    <td class="px-4 py-2.5 font-bold">${item.name} (Received via ${order.id})</td>
+                    <td class="px-4 py-2.5"><span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(order.company)}">${order.company}</span></td>
+                    <td class="px-4 py-2.5 font-bold">${item.dispatchQty} ${item.unit}</td>
+                    <td class="px-4 py-2.5"><span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${statusBadgeClass('Delivered')}">Stock-In Confirmed</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 7: SALES (RETAIL) MODULE
+  // -------------------------------------------------------------------------
+  function handleNewRetailSale(e) {
+    e.preventDefault();
+    const comp = document.getElementById("saleCompany").value;
+    const cust = document.getElementById("saleCustomer").value;
+    const code = document.getElementById("saleItemCode").value;
+    const qty = Number(document.getElementById("saleQty").value || 1);
+    const prod = PRODUCT_CATALOG.find(p => p.code === code) || PRODUCT_CATALOG[0];
+    const subtotal = qty * prod.price;
+    const totalWithGst = Math.round(subtotal * 1.03); // 3% Imitation Jewellery GST
+
+    state.retailSales.unshift({
+      inv: `INV-${comp.slice(0,3).toUpperCase()}-00${state.retailSales.length + 1}`,
+      company: comp,
+      customer: cust,
+      item: `${prod.code} ${prod.name}`,
+      qty,
+      rate: prod.price,
+      total: totalWithGst,
+      date: todayStr()
+    });
+    saveState();
+    renderViewport();
+  }
+
+  function renderSalesView() {
+    return `
+      <div class="space-y-6">
+        <div class="rounded-xl border border-border bg-card p-5">
+          <h2 class="text-sm font-extrabold text-foreground">Retail & B2B Tax Invoice (3% GST Jewellery & Accessories)</h2>
+          <form onsubmit="handleNewRetailSale(event)" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-5 items-end">
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Billing Company</label>
+              <select id="saleCompany" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold">
+                <option value="Swati Enterprise">Swati Enterprise</option>
+                <option value="Sudhi Impex">Sudhi Impex</option>
+                <option value="Vilaano">Vilaano</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Customer / Party Name</label>
+              <input id="saleCustomer" required placeholder="e.g. Shreeji Jewellers" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Product</label>
+              <select id="saleItemCode" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold">
+                ${PRODUCT_CATALOG.map(p => `<option value="${p.code}">${p.code} — ${p.name} (₹${p.price})</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[0.7rem] font-bold text-slate-600">Quantity</label>
+              <input id="saleQty" type="number" min="1" value="20" required class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold" />
+            </div>
+            <button type="submit" class="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-indigo-700">
+              Generate Invoice
+            </button>
+          </form>
+        </div>
+
+        <div class="rounded-xl border border-border bg-card overflow-hidden">
+          <div class="border-b border-border px-4 py-3">
+            <h3 class="text-sm font-bold text-foreground">Sales Invoices (${state.retailSales.length})</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-border bg-background text-[0.68rem] font-bold uppercase text-muted-foreground">
+                <tr>
+                  <th class="px-4 py-2.5">Invoice #</th>
+                  <th class="px-4 py-2.5">Company</th>
+                  <th class="px-4 py-2.5">Customer</th>
+                  <th class="px-4 py-2.5">Item</th>
+                  <th class="px-4 py-2.5">Qty</th>
+                  <th class="px-4 py-2.5 text-right">Total (Incl. 3% GST)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${state.retailSales.map(s => `
+                  <tr class="hover:bg-muted/50">
+                    <td class="px-4 py-3 font-mono font-bold text-primary">${s.inv}</td>
+                    <td class="px-4 py-3"><span class="rounded-full border px-2 py-0.5 text-[0.62rem] font-bold ${companyBadgeClass(s.company)}">${s.company}</span></td>
+                    <td class="px-4 py-3 font-semibold">${s.customer}</td>
+                    <td class="px-4 py-3">${s.item}</td>
+                    <td class="px-4 py-3 font-bold">${s.qty}</td>
+                    <td class="px-4 py-3 text-right font-extrabold text-emerald-700">${formatINR(s.total)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 6. SIONA 9-STEP FLOOR UPDATE MODAL LOGIC
+  // =========================================================================
+  function openFloorModal(orderId, itemIdx) {
+    const order = state.orders.find(o => o.id === orderId);
+    if (!order) return;
+    const item = order.items[itemIdx] || order.items[0];
+
+    document.getElementById("fmOrderId").value = order.id;
+    document.getElementById("fmItemIdx").value = itemIdx;
+    document.getElementById("fmOrderBadge").textContent = order.id;
+    const cb = document.getElementById("fmCompanyBadge");
+    cb.textContent = order.company;
+    cb.className = `rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(order.company)}`;
+    document.getElementById("fmTitle").textContent = `${item.code} — ${item.name} (${item.orderedQty} ${item.unit})`;
+    document.getElementById("fmLastUpdatedInfo").textContent = `Last: ${item.updatedBy} (${item.updatedAt})`;
+
+    // Item switcher tabs if multi-item order
+    document.getElementById("fmItemTabs").innerHTML = order.items.map((it, i) => `
+      <button type="button" onclick="openFloorModal('${order.id}', ${i})" class="rounded-md px-3 py-1 text-xs font-bold ${i === itemIdx ? 'bg-primary text-white' : 'text-slate-600 hover:bg-muted'}">
+        Item ${i + 1}: ${it.code} (${it.status})
+      </button>
+    `).join("");
+
+    // Populate Bag QR dropdown
+    const availBags = state.bags.filter(b => b.remainingKg > 0);
+    document.getElementById("fmBagSelect").innerHTML = `<option value="">-- Scan 25kg Bag QR --</option>` +
+      availBags.map(b => `<option value="${b.qr}">${b.qr} (${b.quality} • ${b.remainingKg}kg left)</option>`).join("");
+
+    // Populate Machine dropdown
+    document.getElementById("fmMachine").innerHTML = state.machines.map(m =>
+      `<option value="${m.id}" ${item.machine === m.id ? 'selected' : ''}>${m.id} — ${m.name} (${m.status})</option>`
+    ).join("");
+
+    document.getElementById("fmStatus").value = item.status;
+    document.getElementById("fmUpdatedBy").value = item.operator || item.updatedBy || "";
+    document.getElementById("fmRemark").value = "";
+    document.getElementById("fmQ1").value = item.q1 || 0;
+    document.getElementById("fmQ2").value = item.q2 || 0;
+    document.getElementById("fmQ3").value = item.q3 || 0;
+    document.getElementById("fmOperator").value = item.operator || "";
+    document.getElementById("fmShots").value = item.shots || 0;
+    document.getElementById("fmShotWeight").value = item.shotWeight || 0;
+    document.getElementById("fmMouldKvt").value = item.mouldKvt || 0;
+    document.getElementById("fmActualKvt").value = item.actualKvt || 0;
+    document.getElementById("fmOutsourced").value = item.outsourced || "No";
+    document.getElementById("fmVendor").value = item.vendor || "";
+    document.getElementById("fmReturnPcsKg").value = item.returnPcsKg || 0;
+    document.getElementById("fmReturnRunnerKg").value = item.returnRunnerKg || 0;
+    document.getElementById("fmQcStatus").value = item.qcStatus || "Pending";
+    document.getElementById("fmQcOkKg").value = item.qcOkKg || 0;
+    document.getElementById("fmQcRejKg").value = item.qcRejKg || 0;
+    document.getElementById("fmQcInspector").value = item.qcInspector || "";
+    document.getElementById("fmStockInHand").value = item.stockInHand || 0;
+    document.getElementById("fmStoredQty").value = item.storedQty || 0;
+    document.getElementById("fmDispatchQty").value = item.dispatchQty || 0;
+    document.getElementById("fmChallan").value = item.challan || "";
+    document.getElementById("fmVehicle").value = item.vehicle || "";
+    document.getElementById("fmDriver").value = item.driver || "";
+
+    recalcFloorModal();
+    document.getElementById("floorModal").classList.remove("hidden");
+  }
+
+  function closeFloorModal() {
+    document.getElementById("floorModal").classList.add("hidden");
+  }
+
+  function onModalMachineSelect() {
+    const mId = document.getElementById("fmMachine").value;
+    const m = state.machines.find(x => x.id === mId);
+    if (m && m.operator && m.operator !== "—") {
+      document.getElementById("fmOperator").value = m.operator;
+    }
+  }
+
+  function scanConsumeBagInModal() {
+    const qr = document.getElementById("fmBagSelect").value;
+    const useKg = Number(document.getElementById("fmBagUseKg").value || 0);
+    const bag = state.bags.find(b => b.qr === qr);
+    if (!bag || useKg <= 0 || useKg > bag.remainingKg) {
+      alert("Select a valid 25 kg bag QR and weight within remaining balance!");
+      return;
+    }
+    const orderId = document.getElementById("fmOrderId").value;
+    const op = document.getElementById("fmOperator").value || "Operator";
+    bag.remainingKg = Number((bag.remainingKg - useKg).toFixed(2));
+    bag.status = bag.remainingKg <= 0 ? "Empty" : "Partial";
+    bag.logs.push(`Used ${useKg.toFixed(2)} kg in ${orderId} (By ${op} • ${nowFormatted()}) • Left: ${bag.remainingKg.toFixed(2)} kg`);
+
+    if (bag.quality === "Quality 1") document.getElementById("fmQ1").value = (Number(document.getElementById("fmQ1").value || 0) + useKg).toFixed(2);
+    if (bag.quality === "Quality 2") document.getElementById("fmQ2").value = (Number(document.getElementById("fmQ2").value || 0) + useKg).toFixed(2);
+    if (bag.quality === "Quality 3") document.getElementById("fmQ3").value = (Number(document.getElementById("fmQ3").value || 0) + useKg).toFixed(2);
+
+    document.getElementById("fmBagUseKg").value = "";
+    saveState();
+    recalcFloorModal();
+  }
+
+  function recalcFloorModal() {
+    const q1 = Number(document.getElementById("fmQ1").value || 0);
+    const q2 = Number(document.getElementById("fmQ2").value || 0);
+    const q3 = Number(document.getElementById("fmQ3").value || 0);
+    const totPow = q1 + q2 + q3;
+
+    document.getElementById("fmQ1Bags").textContent = `${(q1 / 25).toFixed(2)} Bags`;
+    document.getElementById("fmQ2Bags").textContent = `${(q2 / 25).toFixed(2)} Bags`;
+    document.getElementById("fmQ3Bags").textContent = `${(q3 / 25).toFixed(2)} Bags`;
+    document.getElementById("fmTotalPowder").textContent = `${totPow.toFixed(2)} kg`;
+    document.getElementById("fmTotalBags").textContent = `${(totPow / 25).toFixed(2)} Bags (25kg/bag)`;
+
+    const shots = Number(document.getElementById("fmShots").value || 0);
+    const shotWt = Number(document.getElementById("fmShotWeight").value || 0);
+    const actKvt = Number(document.getElementById("fmActualKvt").value || 0);
+    const grossKg = (shots * shotWt) / 1000;
+    const estPcs = shots * actKvt;
+    document.getElementById("fmShotCalcInfo").textContent = `Gross Shot Wt: ${grossKg.toFixed(2)} kg • Est. Output: ${estPcs.toLocaleString("en-IN")} pcs`;
+
+    // Per 10 kg Yield calculation & comparison with Last 5 runs
+    const retKg = Number(document.getElementById("fmReturnPcsKg").value || 0);
+    const usable = retKg > 0 ? retKg : grossKg;
+    const per10Kg = totPow > 0 ? (usable / totPow) * 10 : 0;
+    const per10Pcs = totPow > 0 ? Math.round((estPcs / totPow) * 10) : 0;
+    const yieldPct = totPow > 0 ? ((usable / totPow) * 100).toFixed(1) : "0.0";
+
+    document.getElementById("fmYieldSummary").textContent = `Actual Per 10 kg: ${per10Kg.toFixed(2)} kg usable (${per10Pcs} pcs) • Net Yield: ${yieldPct}%`;
+
+    const lastRuns = state.yieldHistory.slice(0, 5);
+    if (lastRuns.length > 0 && per10Kg > 0) {
+      const prev = lastRuns[0];
+      const prevPer10 = (prev.usableKg / prev.powderKg) * 10;
+      const diff = (per10Kg - prevPer10).toFixed(2);
+      document.getElementById("fmYieldVariance").textContent = `${diff >= 0 ? '+' : ''}${diff} kg / 10kg vs Last (${prev.orderId})`;
+    }
+
+    document.getElementById("fmLast5History").innerHTML = `
+      <p class="text-[0.65rem] font-bold uppercase text-emerald-900 mb-1">Last 5 Production Details (Per 10 kg Reference)</p>
+      <div class="grid grid-cols-1 gap-1 text-[0.65rem] text-emerald-950">
+        ${lastRuns.map(r => `
+          <div class="flex justify-between">
+            <span><strong>${r.orderId}</strong> (${r.date} • ${r.code})</span>
+            <span>${r.powderKg}kg → ${r.usableKg}kg (${((r.usableKg/r.powderKg)*10).toFixed(2)} kg / 10kg)</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function saveFloorUpdate(e) {
+    e.preventDefault();
+    const orderId = document.getElementById("fmOrderId").value;
+    const itemIdx = Number(document.getElementById("fmItemIdx").value);
+    const order = state.orders.find(o => o.id === orderId);
+    if (!order) return;
+    const item = order.items[itemIdx];
+
+    let nextStatus = document.getElementById("fmStatus").value;
+    const dispatchQty = Number(document.getElementById("fmDispatchQty").value || 0);
+    const qcStatus = document.getElementById("fmQcStatus").value;
+
+    // Enforce QC Gate before Dispatch / In-Transit
+    if ((dispatchQty > 0 || nextStatus === "In Transit") && qcStatus !== "QC Approved") {
+      alert("QC Gate Lock: Please complete and approve Quality Check (Step 7 = QC Approved) before dispatching goods In-Transit!");
+      return;
+    }
+
+    // Auto move to In-Transit when dispatch quantity is entered
+    if (dispatchQty > 0 && nextStatus !== "Delivered") {
+      nextStatus = "In Transit";
+    }
+
+    const updatedBy = document.getElementById("fmUpdatedBy").value;
+    const ts = nowFormatted();
+    const remark = document.getElementById("fmRemark").value || `Status updated to ${nextStatus}`;
+
+    item.status = nextStatus;
+    item.updatedBy = updatedBy;
+    item.updatedAt = ts;
+    item.q1 = Number(document.getElementById("fmQ1").value || 0);
+    item.q2 = Number(document.getElementById("fmQ2").value || 0);
+    item.q3 = Number(document.getElementById("fmQ3").value || 0);
+    item.machine = document.getElementById("fmMachine").value;
+    item.operator = document.getElementById("fmOperator").value;
+    item.shots = Number(document.getElementById("fmShots").value || 0);
+    item.shotWeight = Number(document.getElementById("fmShotWeight").value || 0);
+    item.mouldKvt = Number(document.getElementById("fmMouldKvt").value || 0);
+    item.actualKvt = Number(document.getElementById("fmActualKvt").value || 0);
+    item.outsourced = document.getElementById("fmOutsourced").value;
+    item.vendor = document.getElementById("fmVendor").value;
+    item.returnPcsKg = Number(document.getElementById("fmReturnPcsKg").value || 0);
+    item.returnRunnerKg = Number(document.getElementById("fmReturnRunnerKg").value || 0);
+    item.qcStatus = qcStatus;
+    item.qcOkKg = Number(document.getElementById("fmQcOkKg").value || 0);
+    item.qcRejKg = Number(document.getElementById("fmQcRejKg").value || 0);
+    item.qcInspector = document.getElementById("fmQcInspector").value;
+    item.stockInHand = Number(document.getElementById("fmStockInHand").value || 0);
+    item.storedQty = Number(document.getElementById("fmStoredQty").value || 0);
+    item.dispatchQty = dispatchQty;
+    item.challan = document.getElementById("fmChallan").value;
+    item.vehicle = document.getElementById("fmVehicle").value;
+    item.driver = document.getElementById("fmDriver").value;
+
+    // Sync machine board to Orange (In Production) if active
+    const mach = state.machines.find(m => m.id === item.machine);
+    if (mach && nextStatus === "In Production") {
+      mach.status = "Orange";
+      mach.operator = item.operator || mach.operator;
+      mach.activeOrder = order.id;
+      mach.assignedAt = ts;
+    }
+
+    item.auditLog.push({
+      status: nextStatus,
+      by: updatedBy,
+      at: ts,
+      note: nextStatus === "In Transit" ? `Dispatched ${dispatchQty} ${item.unit} towards ${order.company} (Challan: ${item.challan || 'CHL-AUTO'})` : remark
+    });
+
+    saveState();
+    closeFloorModal();
+    renderApp();
+  }
+
+  // =========================================================================
+  // 7. CLOCK & BOOTSTRAP
+  // =========================================================================
+  function updateClock() {
+    const el = document.getElementById("istClockText");
+    if (el) {
+      el.textContent = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      }).format(new Date()) + " IST";
+    }
+  }
+
+  function renderApp() {
+    renderSidebarAndNavbar();
+    renderViewport();
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  renderApp();
+</script>
+</body>
+</html>
