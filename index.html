@@ -162,6 +162,12 @@
             <span id="istClockText">--</span>
           </span>
 
+          <!-- Google Sheet Sync Button -->
+          <button id="sheetSyncBtn" type="button" onclick="openSheetModal()" class="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[0.7rem] font-bold text-emerald-700 hover:bg-emerald-100 transition-colors" title="Connect & Sync Google Sheet">
+            <i data-lucide="sheet" class="h-3.5 w-3.5"></i>
+            <span id="sheetSyncLabel" class="hidden sm:inline">Google Sheet</span>
+          </button>
+
           <!-- Active Company Pill -->
           <span class="flex select-none items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[0.7rem] font-bold text-indigo-700">
             <i data-lucide="building-2" class="h-3.5 w-3.5"></i>
@@ -446,6 +452,63 @@
     </div>
   </div>
 
+  <!-- 4. Google Sheet 2-Way Sync Modal -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl overflow-hidden animate-fade-in">
+      <div class="flex items-center justify-between border-b border-border bg-background px-5 py-3.5">
+        <div class="flex items-center gap-2">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+            <i data-lucide="sheet" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-sm font-extrabold text-foreground">Google Sheet 2-Way Sync</h3>
+            <p class="text-[0.65rem] text-muted-foreground">Orders, 25kg Bags, Vilaano E-Com & Sales</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSheetModal()" aria-label="Close" class="rounded-lg p-1 text-muted-foreground hover:bg-muted">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3">
+          <p class="font-bold text-emerald-900">Connected Spreadsheet:</p>
+          <a href="https://docs.google.com/spreadsheets/d/1wudFT2dl2Tvoe8tXGcrba4BW9idgZfF0FeJ-z2_bzvI/edit?gid=0#gid=0" target="_blank" rel="noopener" class="mt-0.5 block truncate font-mono text-[0.68rem] font-semibold text-emerald-700 underline">
+            docs.google.com/spreadsheets/d/1wudFT2dl2Tvoe8tXGcrba4BW9idgZfF0FeJ-z2_bzvI
+          </a>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[0.7rem] font-bold text-slate-700">Google Apps Script Web App URL</label>
+          <input id="gsWebAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-[0.72rem] outline-none focus:border-primary" />
+          <p class="mt-1 text-[0.65rem] text-muted-foreground">
+            Sheet → <strong>Extensions → Apps Script</strong> me <code>google-apps-script.gs</code> paste karein, <strong>Deploy → Web app (Anyone)</strong> karein, aur URL yahan paste karein.
+          </p>
+        </div>
+
+        <label class="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 cursor-pointer">
+          <input id="gsAutoSyncCheck" type="checkbox" class="h-4 w-4 accent-emerald-600" />
+          <span class="font-semibold text-foreground">Auto-sync to Google Sheet whenever data changes</span>
+        </label>
+
+        <div id="gsStatusMsg" class="hidden rounded-lg border px-3 py-2 text-[0.72rem] font-semibold"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="pullFromGoogleSheet()" class="rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground hover:bg-muted">
+              ⬇ Pull from Sheet
+            </button>
+            <button type="button" onclick="pushToGoogleSheet(true)" class="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700">
+              ⬆ Push to Sheet
+            </button>
+          </div>
+          <button type="button" onclick="saveSheetConfig()" class="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-indigo-700">
+            Save URL
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 2. QR Label Print & Bag Lifecycle Modal -->
   <div id="qrBagModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
     <div class="w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl overflow-hidden animate-fade-in">
@@ -497,6 +560,63 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 4. Google Sheet 2-Way Sync Modal -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl overflow-hidden animate-fade-in">
+      <div class="flex items-center justify-between border-b border-border bg-background px-5 py-3.5">
+        <div class="flex items-center gap-2">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+            <i data-lucide="sheet" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-sm font-extrabold text-foreground">Google Sheet 2-Way Sync</h3>
+            <p class="text-[0.65rem] text-muted-foreground">Orders, 25kg Bags, Vilaano E-Com & Sales</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSheetModal()" aria-label="Close" class="rounded-lg p-1 text-muted-foreground hover:bg-muted">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3">
+          <p class="font-bold text-emerald-900">Connected Spreadsheet:</p>
+          <a href="https://docs.google.com/spreadsheets/d/1wudFT2dl2Tvoe8tXGcrba4BW9idgZfF0FeJ-z2_bzvI/edit?gid=0#gid=0" target="_blank" rel="noopener" class="mt-0.5 block truncate font-mono text-[0.68rem] font-semibold text-emerald-700 underline">
+            docs.google.com/spreadsheets/d/1wudFT2dl2Tvoe8tXGcrba4BW9idgZfF0FeJ-z2_bzvI
+          </a>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[0.7rem] font-bold text-slate-700">Google Apps Script Web App URL</label>
+          <input id="gsWebAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-[0.72rem] outline-none focus:border-primary" />
+          <p class="mt-1 text-[0.65rem] text-muted-foreground">
+            Sheet → <strong>Extensions → Apps Script</strong> me <code>google-apps-script.gs</code> paste karein, <strong>Deploy → Web app (Anyone)</strong> karein, aur URL yahan paste karein.
+          </p>
+        </div>
+
+        <label class="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 cursor-pointer">
+          <input id="gsAutoSyncCheck" type="checkbox" class="h-4 w-4 accent-emerald-600" />
+          <span class="font-semibold text-foreground">Auto-sync to Google Sheet whenever data changes</span>
+        </label>
+
+        <div id="gsStatusMsg" class="hidden rounded-lg border px-3 py-2 text-[0.72rem] font-semibold"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="pullFromGoogleSheet()" class="rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground hover:bg-muted">
+              ⬇ Pull from Sheet
+            </button>
+            <button type="button" onclick="pushToGoogleSheet(true)" class="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700">
+              ⬆ Push to Sheet
+            </button>
+          </div>
+          <button type="button" onclick="saveSheetConfig()" class="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-indigo-700">
+            Save URL
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -838,8 +958,13 @@
     } catch (e) {}
     return getDefaultState();
   }
+  let sheetAutoSyncTimer = null;
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (localStorage.getItem("erp_gs_webapp_url") && localStorage.getItem("erp_gs_autosync") !== "false") {
+      clearTimeout(sheetAutoSyncTimer);
+      sheetAutoSyncTimer = setTimeout(() => { pushToGoogleSheet(false); }, 1200);
+    }
   }
   function resetDemoData() {
     if (!confirm("Reset all demo data back to initial factory state?")) return;
@@ -1175,8 +1300,8 @@
                   const totalPow = o.items.reduce((s, i) => s + Number(i.q1||0) + Number(i.q2||0) + Number(i.q3||0), 0);
                   return `
                     <tr class="hover:bg-muted/50">
-                      <td class="px-4 py-3 font-mono font-bold text-primary">${o.id}</td>
-                      <td class="px-4 py-3"><span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span></td>
+                      <td class="px-4 py-3 font-mono font-bold text-primary whitespace-nowrap">${o.id}</td>
+                      <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${companyBadgeClass(o.company)}">${o.company}</span></td>
                       <td class="px-4 py-3">
                         <p class="font-bold text-foreground">${o.items.length} Item(s): ${first.code} — ${first.name}</p>
                         <p class="text-[0.68rem] text-muted-foreground">Target: ${o.targetDate}</p>
@@ -1186,11 +1311,11 @@
                         <p class="text-[0.68rem] text-muted-foreground">Op: ${first.operator || '—'}</p>
                       </td>
                       <td class="px-4 py-3">
-                        <span class="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(rollup)}">${rollup}</span>
+                        <span class="inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.65rem] font-bold ${statusBadgeClass(rollup)}">${rollup}</span>
                         <p class="mt-0.5 text-[0.65rem] text-muted-foreground">${first.updatedBy} • ${first.updatedAt}</p>
                       </td>
-                      <td class="px-4 py-3 text-right">
-                        <button type="button" onclick="openFloorModal('${o.id}', 0)" class="rounded-lg bg-primary px-2.5 py-1 text-[0.7rem] font-bold text-primary-foreground hover:bg-indigo-700">
+                      <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <button type="button" onclick="openFloorModal('${o.id}', 0)" class="rounded-lg bg-primary px-2.5 py-1 text-[0.7rem] font-bold text-primary-foreground hover:bg-indigo-700 whitespace-nowrap">
                           Floor Update
                         </button>
                       </td>
@@ -2816,6 +2941,96 @@
   }
 
   // =========================================================================
+  // 6B. GOOGLE SHEET 2-WAY SYNC
+  // =========================================================================
+  function getSheetWebAppUrl() {
+    return (localStorage.getItem("erp_gs_webapp_url") || "").trim();
+  }
+  function updateSheetNavBadge(statusText) {
+    const lbl = document.getElementById("sheetSyncLabel");
+    if (!lbl) return;
+    const url = getSheetWebAppUrl();
+    if (statusText) lbl.textContent = statusText;
+    else lbl.textContent = url ? "Sheet Connected" : "Connect Sheet";
+  }
+  function showSheetStatus(msg, isError = false) {
+    const box = document.getElementById("gsStatusMsg");
+    if (!box) return;
+    box.classList.remove("hidden", "border-emerald-200", "bg-emerald-50", "text-emerald-800", "border-rose-200", "bg-rose-50", "text-rose-800");
+    box.classList.add(...(isError ? ["border-rose-200", "bg-rose-50", "text-rose-800"] : ["border-emerald-200", "bg-emerald-50", "text-emerald-800"]));
+    box.textContent = msg;
+  }
+  function openSheetModal() {
+    document.getElementById("gsWebAppUrlInput").value = getSheetWebAppUrl();
+    document.getElementById("gsAutoSyncCheck").checked = localStorage.getItem("erp_gs_autosync") !== "false";
+    document.getElementById("gsStatusMsg").classList.add("hidden");
+    document.getElementById("sheetModal").classList.remove("hidden");
+    lucide.createIcons();
+  }
+  function closeSheetModal() {
+    document.getElementById("sheetModal").classList.add("hidden");
+  }
+  function saveSheetConfig() {
+    const url = document.getElementById("gsWebAppUrlInput").value.trim();
+    const auto = document.getElementById("gsAutoSyncCheck").checked;
+    if (url) localStorage.setItem("erp_gs_webapp_url", url);
+    else localStorage.removeItem("erp_gs_webapp_url");
+    localStorage.setItem("erp_gs_autosync", auto ? "true" : "false");
+    updateSheetNavBadge();
+    showSheetStatus(url ? "Web App URL saved! Ab aap Push ya Pull kar sakte hain." : "Web App URL cleared.");
+  }
+  async function pushToGoogleSheet(manual = false) {
+    const url = (document.getElementById("gsWebAppUrlInput")?.value || getSheetWebAppUrl()).trim();
+    if (!url) {
+      if (manual) showSheetStatus("Pehle Google Apps Script Web App URL paste karein.", true);
+      return;
+    }
+    try {
+      updateSheetNavBadge("Syncing...");
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ state }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        updateSheetNavBadge("Sheet Synced ✓");
+        if (manual) showSheetStatus("Data successfully Google Sheet me sync ho gaya!");
+      } else {
+        throw new Error(data.error || "Sync failed");
+      }
+    } catch (err) {
+      updateSheetNavBadge("Sync Error");
+      if (manual) showSheetStatus("Sync failed: " + err.message, true);
+    }
+  }
+  async function pullFromGoogleSheet() {
+    const url = (document.getElementById("gsWebAppUrlInput")?.value || getSheetWebAppUrl()).trim();
+    if (!url) {
+      showSheetStatus("Pehle Google Apps Script Web App URL paste karein.", true);
+      return;
+    }
+    try {
+      updateSheetNavBadge("Pulling...");
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.ok && data.state) {
+        state = data.state;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderApp();
+        updateSheetNavBadge("Sheet Synced ✓");
+        showSheetStatus("Google Sheet se latest data load ho gaya!");
+      } else {
+        showSheetStatus(data.state === null ? "Sheet me abhi koi snapshot nahi hai — pehle Push karein." : (data.error || "Pull failed"), true);
+        updateSheetNavBadge();
+      }
+    } catch (err) {
+      updateSheetNavBadge("Sync Error");
+      showSheetStatus("Pull failed: " + err.message, true);
+    }
+  }
+
+  // =========================================================================
   // 7. CLOCK & BOOTSTRAP
   // =========================================================================
   function updateClock() {
@@ -2840,6 +3055,7 @@
 
   updateClock();
   setInterval(updateClock, 1000);
+  updateSheetNavBadge();
   renderApp();
 </script>
 </body>
